@@ -17,7 +17,7 @@ import GuideLayout from '../../../layouts/GuideLayout.astro';
       <tr>
         <td>Check properties, storeys and IDS rules</td>
         <td><a href="/tools/ifclite/">IFClite</a></td>
-        <td>Its viewer adds property inspection, IDS checking and BCF issues to plain viewing.</td>
+        <td>Its toolkit adds property queries, IDS checking and BCF issues to plain viewing.</td>
       </tr>
       <tr>
         <td>Put a viewer inside your own web app</td>
@@ -34,7 +34,7 @@ import GuideLayout from '../../../layouts/GuideLayout.astro';
 
   <h2>Browser viewers you can use today</h2>
   <p>
-    <strong><a href="/tools/online-3d-viewer/">Online 3D Viewer</a></strong> is a general 3D viewer that also opens IFC, STEP,
+    <strong><a href="/tools/online-3d-viewer/">Online 3D Viewer</a></strong> (3dviewer.net) is a general 3D viewer that also opens IFC, STEP,
     IGES, Rhino 3DM and FreeCAD files. It uses the <a href="/tools/ifc-js/">web-ifc</a> library for IFC. It is a good choice
     when you receive mixed CAD and BIM files and only need to look at them. It is not an IFC-specific tool, so it shows less of the
     model's data than a dedicated BIM viewer.
@@ -45,16 +45,17 @@ import GuideLayout from '../../../layouts/GuideLayout.astro';
     point clouds and DXF underlays, checks models against IDS files and exchanges BCF issues. WebGPU needs a recent browser.
   </p>
   <p>
-    <strong><a href="/tools/bimsurfer/">BIMsurfer</a></strong> is the viewer of the open-source BIMserver project. Check its
-    last commit in the table before you depend on it in a new project.
+    <strong><a href="/tools/bimsurfer/">BIMsurfer</a></strong> is the viewer of the open-source BIMserver project. Its current
+    version (v3) is marked beta, needs WebGL2 and loads models from a BIMserver, so it suits teams that already run BIMserver.
+    Check its last commit in the table before you depend on it in a new project.
   </p>
 
   <h2>Libraries for building your own viewer</h2>
   <p>
     <strong>That Open Engine</strong> (formerly IFC.js) is three layers: <a href="/tools/ifc-js/">web-ifc</a> parses IFC in
     WebAssembly, <a href="/tools/that-open-engine-fragments/">Fragments</a> stores large models in a compact format for fast loading,
-    and <a href="/tools/open-bim-components/">Components</a> adds viewer tools such as clipping, measurement and floor plans on
-    top of Three.js. The licences are MPL-2.0 (web-ifc) and MIT, which suits commercial applications.
+    and <a href="/tools/open-bim-components/">Components</a> adds ready-made BIM tools on top of Three.js, such as dimensions,
+    floor-plan navigation and DXF export. You need to know the Three.js API to use it. The licences are MPL-2.0 (web-ifc) and MIT, which suits commercial applications.
   </p>
   <p>
     <strong><a href="/tools/xeokit-bim-viewer/">xeokit BIM Viewer</a></strong> is a ready-made viewer on the xeokit SDK.
@@ -68,7 +69,8 @@ import GuideLayout from '../../../layouts/GuideLayout.astro';
     <strong><a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a></strong> (formerly BlenderBIM) is a Blender add-on built on
     <a href="/tools/ifcopenshell/">IfcOpenShell</a>. It works on the IFC model directly instead of converting it, so it suits
     checking and correcting models as well as authoring them.
-    <strong><a href="/tools/freecad/">FreeCAD</a></strong> includes a BIM workbench that imports and exports IFC. Both are heavier
+    <strong><a href="/tools/freecad/">FreeCAD</a></strong> includes a BIM workbench that imports and exports IFC and, since
+    version 1.0, can also edit IFC files directly (NativeIFC, using IfcOpenShell). Both are heavier
     than a browser viewer but let you change what you see. See <a href="/guides/open-source-alternatives-to-revit/">open-source
     alternatives to Revit</a> for more about them as authoring tools.
   </p>

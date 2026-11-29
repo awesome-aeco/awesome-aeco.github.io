@@ -28,8 +28,10 @@ import GuideLayout from '../../../layouts/GuideLayout.astro';
   <p>
     <a href="/tools/freecad/">FreeCAD</a> is a general parametric 3D CAD modeller. Its BIM workbench adds architectural objects
     (walls, windows, structure, spaces), sections and IFC import and export. It suits people who also need mechanical-style
-    parametric modelling, and teams that want one free tool for both CAD and BIM. Unlike Bonsai, FreeCAD keeps its own native file
-    format (FCStd) and exchanges models with other software through IFC.
+    parametric modelling, and teams that want one free tool for both CAD and BIM. FreeCAD can work in two ways: in its own file
+    format (FCStd), exchanging models through IFC import and export, or in NativeIFC mode, which opens and edits an IFC file
+    directly. NativeIFC was added in FreeCAD 1.0 (November 2024) and needs <a href="/tools/ifcopenshell/">IfcOpenShell</a>
+    installed.
   </p>
 
   <h2>What you will miss coming from Revit</h2>
@@ -58,9 +60,9 @@ import GuideLayout from '../../../layouts/GuideLayout.astro';
 
   <h2>Frequently asked questions</h2>
   <h3>Is there a free version of Revit?</h3>
-  <p>No. Autodesk offers Revit free only to students and educators. Bonsai and FreeCAD are free, open-source BIM authoring tools for any use, including commercial work.</p>
+  <p>Not for commercial work. Autodesk gives eligible students and educators a free education licence, for educational use only, and offers a 30-day free trial. Bonsai (GPL-3.0) and FreeCAD (LGPL-2.1) are free for any use, including commercial projects.</p>
   <h3>Can Bonsai or FreeCAD open Revit (.rvt) files?</h3>
-  <p>Not directly. The .rvt format is closed. Export IFC from Revit and open the IFC file instead.</p>
+  <p>Not natively: .rvt is a closed, undocumented format. The reliable route is to export IFC from Revit and open that. Open-source readers are starting to appear: <a href="https://github.com/DrunkOnJava/rvt-rs" rel="noopener noreferrer">rvt-rs</a> is a clean-room .rvt reader that exports IFC4, and <a href="/tools/rodeo/">Rodeo</a> uses it to import Revit files in the browser. Their own documentation lists which Revit versions are supported and which are experimental, so check the result before you rely on it.</p>
   <h3>Can I deliver a BIM project with only open-source software?</h3>
-  <p>Yes, if the contract accepts IFC deliverables. Bonsai is used for this in production. Check the client's requirements first.</p>
+  <p>Yes, if the contract accepts IFC deliverables. The OSArch wiki keeps a list of <a href="https://wiki.osarch.org/bonsai-featured-projects/" rel="noopener noreferrer">projects delivered with Bonsai</a>. Check the client's requirements first.</p>
 </GuideLayout>
