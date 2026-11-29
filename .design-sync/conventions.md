@@ -11,7 +11,7 @@ No provider needed. Fonts (Archivo, Inter, JetBrains Mono) load from Google Font
 ## Tokens (use `var(--name)`)
 - Surfaces/text: `--bg-page`, `--bg-paper`, `--bg-surface`, `--ink-primary`, `--ink-muted`, `--ink-inverse`, `--sponsor-tint`
 - Brand: `--accent` (text-safe link/accent blue), `--accent-hover`, `--highlight`, `--danger`; raw `--blueprint-blue`, `--blueprint-cyan`, `--signal-red`, `--maker-yellow`, `--ink-black`
-- Lines: `--border-width` (3px), `--border-width-thin`, `--border-color`, `--radius-sm`, `--radius-md`, `--radius-pill`
+- Lines: `--border-width` (3px: cards, buttons, panels), `--border-width-thin` (2px: chips, inputs, labels), `--border-color`, `--radius-sm`, `--radius-md`, `--radius-pill`
 - Depth: `--shadow-hard`, `--shadow-hard-sm`, `--shadow-hard-yellow`
 - Type: `--font-display` (headings, 800–900), `--font-body`, `--font-mono` (labels, tags, stats); sizes `--text-xs` … `--text-4xl`
 - Spacing: `--space-1`, `--space-2`, `--space-3`, `--space-4`, `--space-6`, `--space-8`, `--space-12`

@@ -53,7 +53,7 @@ Check both themes and a narrow viewport (no horizontal scroll) for any styling c
 
 - Maker Blueprint re-skin and new brand assets are live (commits `9ecae72`, `782eb3d` here; `e62e410` in Awesome-AECO).
 - **`/partners/` page: deliberately not built.** `AWESOME-AECO-Design.md` (untracked, repo root) holds a Maker Blueprint draft with three sponsor tiers. The partners strategy keeps paid sponsorships and a public partners page for Phase B (audience thresholds). Before publishing it: choose one contact address (the draft mixes `awesomeaeco@gmail.com` and `sponsors@awesome-aeco.org`), use `awesome-aeco.org` not `awesome-aeco.github.io`, and get the owner's go-ahead.
-- `Gemini_Generated_Image_*.jpeg` in the repo root are the original logo concepts (untracked). Don't commit or delete them without asking.
+- Dark-mode hard shadows use Blueprint Blue Deep (black vanished on navy); outlines are 3px on cards, buttons and panels, 2px on chips, inputs and small labels. All site colors live in `design-system/tokens.css`.
 - `public/llms.txt` states the tool count ("240+"); update it when the catalog grows substantially.
 
 ## Rules

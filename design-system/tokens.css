@@ -35,8 +35,17 @@
   --danger: var(--signal-red);
   --sponsor-tint: var(--sponsor-cream);
   --grid-line: var(--grid-blue);
+  --divider: #d6dde6;
+  --accent-soft: rgba(21, 101, 192, 0.1);
+  --verified: #15803d;
+  --warn: #b45309;
+  --code-bg: var(--ink-black);
+  --code-text: var(--paper-white);
+  --scrollbar-track: var(--grid-grey);
+  --scrollbar-thumb: var(--graphite);
 
   /* ── Lines, radii, shadows ───────────────────── */
+  /* 3px on cards, buttons and panels; 2px on chips, inputs and small labels */
   --border-width: 3px;
   --border-width-thin: 2px;
   --border-color: var(--ink-black);
@@ -71,7 +80,7 @@
   --grid-size: 24px;
 }
 
-/* Dark: blueprint-navy paper, softer slate outlines, deep hard shadows.
+/* Dark: blueprint-navy paper, softer slate outlines, blue hard shadows.
  * Applies with the OS setting unless data-theme="light", or when data-theme="dark". */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -86,8 +95,16 @@
     --sponsor-tint: #2b2a17;
     --grid-line: rgba(79, 195, 247, 0.1);
     --border-color: #8ea3c4;
-    --shadow-hard: 5px 5px 0 0 #050b16;
-    --shadow-hard-sm: 3px 3px 0 0 #050b16;
+    --divider: #243b5e;
+    --accent-soft: rgba(79, 195, 247, 0.14);
+    --verified: #4ade80;
+    --warn: #fbbf24;
+    --code-bg: #050b16;
+    --scrollbar-track: #0c1729;
+    --scrollbar-thumb: #8ea3c4;
+    /* Blueprint Blue Deep offsets: a black shadow vanishes on navy */
+    --shadow-hard: 5px 5px 0 0 var(--blueprint-blue-deep);
+    --shadow-hard-sm: 3px 3px 0 0 var(--blueprint-blue-deep);
   }
 }
 
@@ -103,8 +120,15 @@
   --sponsor-tint: #2b2a17;
   --grid-line: rgba(79, 195, 247, 0.1);
   --border-color: #8ea3c4;
-  --shadow-hard: 5px 5px 0 0 #050b16;
-  --shadow-hard-sm: 3px 3px 0 0 #050b16;
+  --divider: #243b5e;
+  --accent-soft: rgba(79, 195, 247, 0.14);
+  --verified: #4ade80;
+  --warn: #fbbf24;
+  --code-bg: #050b16;
+  --scrollbar-track: #0c1729;
+  --scrollbar-thumb: #8ea3c4;
+  --shadow-hard: 5px 5px 0 0 var(--blueprint-blue-deep);
+  --shadow-hard-sm: 3px 3px 0 0 var(--blueprint-blue-deep);
 }
 
 /* ── Utilities used across the brand ───────────── */

@@ -28,8 +28,8 @@ highlights, thick black outlines and a light drafting grid behind everything.
 
 ## Shape and depth
 
-- Outlines are thick and black: `var(--border-width)` (3px) solid `var(--border-color)`.
-- Depth comes from hard offset shadows (`--shadow-hard`), never blur.
+- Outlines are thick and black: `var(--border-width)` (3px) solid `var(--border-color)` on cards, buttons and panels; `var(--border-width-thin)` (2px) on chips, inputs and small labels.
+- Depth comes from hard offset shadows (`--shadow-hard`), never blur. In dark mode the shadows are Blueprint Blue Deep, because black does not show on navy.
 - Corners are nearly square: `--radius-sm` (4px) for controls, `--radius-md` (8px) for cards.
 - Buttons lift on hover (translate −2px, bigger hard shadow) and press flat on click.
 
