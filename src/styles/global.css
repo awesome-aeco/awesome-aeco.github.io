@@ -695,7 +695,7 @@ pre {
 .mover-rank {
   font-family: var(--font-mono);
   font-weight: 700;
-  color: var(--signal-red);
+  color: var(--accent);
   min-inline-size: 2ch;
 }
 
