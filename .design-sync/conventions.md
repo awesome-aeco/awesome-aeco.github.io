@@ -6,11 +6,11 @@
 Thick black outlines, hard offset shadows (never blurred), near-square corners, flat primary colors on a light drafting-grid page. Blueprint blue = brand/links, maker yellow = highlights and primary buttons, signal red = the compass and sponsor accents.
 
 ## Setup
-No provider needed. Fonts (Archivo, Inter, JetBrains Mono) load from Google Fonts via the stylesheet's `@import`. Put `class="bg-drafting-grid"` on the page root for the grid paper background. Dark mode: set `data-theme="dark"` on a root element — semantic tokens flip (navy paper, white outlines, yellow shadows).
+No provider needed. Fonts (Archivo, Inter, JetBrains Mono) load from Google Fonts via the stylesheet's `@import`. Put `class="bg-drafting-grid"` on the page root for the grid paper background. Dark mode follows the OS setting automatically; force it with `data-theme="dark"` (or opt out with `data-theme="light"`) on the root element — semantic tokens flip to navy paper, slate outlines and deep navy shadows. Always style with the semantic tokens (`--bg-page`, `--ink-primary`, `--border-color`, `--accent`) so both themes work; use raw colors like `--maker-yellow` only where they stay the same in both.
 
 ## Tokens (use `var(--name)`)
 - Surfaces/text: `--bg-page`, `--bg-paper`, `--bg-surface`, `--ink-primary`, `--ink-muted`, `--ink-inverse`, `--sponsor-tint`
-- Brand: `--accent`, `--accent-hover`, `--highlight`, `--danger`; raw `--blueprint-blue`, `--blueprint-cyan`, `--signal-red`, `--maker-yellow`, `--ink-black`
+- Brand: `--accent` (text-safe link/accent blue), `--accent-hover`, `--highlight`, `--danger`; raw `--blueprint-blue`, `--blueprint-cyan`, `--signal-red`, `--maker-yellow`, `--ink-black`
 - Lines: `--border-width` (3px), `--border-width-thin`, `--border-color`, `--radius-sm`, `--radius-md`, `--radius-pill`
 - Depth: `--shadow-hard`, `--shadow-hard-sm`, `--shadow-hard-yellow`
 - Type: `--font-display` (headings, 800–900), `--font-body`, `--font-mono` (labels, tags, stats); sizes `--text-xs` … `--text-4xl`

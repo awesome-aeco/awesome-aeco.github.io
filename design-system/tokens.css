@@ -29,8 +29,8 @@
   --ink-primary: var(--ink-black);
   --ink-muted: var(--graphite);
   --ink-inverse: var(--white);
-  --accent: var(--blueprint-blue);
-  --accent-hover: var(--blueprint-blue-deep);
+  --accent: var(--blueprint-blue-deep); /* text-safe blue (5.7:1 on white) */
+  --accent-hover: #0d47a1;
   --highlight: var(--maker-yellow);
   --danger: var(--signal-red);
   --sponsor-tint: var(--sponsor-cream);
@@ -71,7 +71,26 @@
   --grid-size: 24px;
 }
 
-/* Dark: blueprint-navy paper, outlines flip to paper white */
+/* Dark: blueprint-navy paper, softer slate outlines, deep hard shadows.
+ * Applies with the OS setting unless data-theme="light", or when data-theme="dark". */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-paper: #13233d;
+    --bg-page: #0c1729;
+    --bg-surface: #182c4b;
+    --ink-primary: #f5f7fa;
+    --ink-muted: #b6c2d4;
+    --ink-inverse: var(--ink-black);
+    --accent: var(--blueprint-cyan);
+    --accent-hover: #81d4fa;
+    --sponsor-tint: #2b2a17;
+    --grid-line: rgba(79, 195, 247, 0.1);
+    --border-color: #8ea3c4;
+    --shadow-hard: 5px 5px 0 0 #050b16;
+    --shadow-hard-sm: 3px 3px 0 0 #050b16;
+  }
+}
+
 [data-theme="dark"] {
   --bg-paper: #13233d;
   --bg-page: #0c1729;
@@ -82,10 +101,10 @@
   --accent: var(--blueprint-cyan);
   --accent-hover: #81d4fa;
   --sponsor-tint: #2b2a17;
-  --grid-line: rgba(79, 195, 247, 0.14);
-  --border-color: #f5f7fa;
-  --shadow-hard: 5px 5px 0 0 var(--maker-yellow);
-  --shadow-hard-sm: 3px 3px 0 0 var(--maker-yellow);
+  --grid-line: rgba(79, 195, 247, 0.1);
+  --border-color: #8ea3c4;
+  --shadow-hard: 5px 5px 0 0 #050b16;
+  --shadow-hard-sm: 3px 3px 0 0 #050b16;
 }
 
 /* ── Utilities used across the brand ───────────── */

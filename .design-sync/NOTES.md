@@ -3,7 +3,7 @@
 ## What this repo is
 - Astro static site, **not** a component library. The design system is **tokens-only**: `design-system/tokens.css` (Maker Blueprint tokens + utility classes) and `design-system/guidelines/brand.md`.
 - `design-system/index.js` is a deliberately empty entry so the converter has something to bundle (`[ZERO_MATCH]` → tokens-only is expected, not an error).
-- `design-system/mark.svg` and `logo-horizontal.svg` are SVG redraws of the Gemini concept images; they are NOT synced to the artifact yet (no asset upload in the sync pipeline).
+- `design-system/mark.svg` and `logo-horizontal.svg` mirror `Awesome-AECO/brand/icon.svg` and `logo-light.svg` (the canonical copies; wordmark text is outlined with Archivo/JetBrains Mono). They are NOT synced to the artifact (no asset upload in the sync pipeline).
 - `public/brand/` is gitignored (synced from elsewhere) — that's why brand source lives in `design-system/`.
 
 ## How to rebuild
@@ -17,6 +17,6 @@
 - `[RENDER_SKIPPED]` — expected, see above.
 
 ## Re-sync risks
-- The live site (`src/styles/global.css`) still uses the OLD navy/cyan palette; the artifact reflects the new Maker Blueprint tokens in `design-system/tokens.css`. If the site is migrated, point `cssEntry` at whatever file becomes canonical so the two don't drift.
+- The live site imports `design-system/tokens.css` first (src/layouts/BaseLayout.astro) and `src/styles/global.css` only aliases its semantic names onto those tokens, so the site and the artifact share one source. A token rename in tokens.css must be mirrored in global.css aliases and the conventions header.
 - Guideline path in the artifact is `guidelines/design-system/guidelines/brand.md` (mirrors repo path); the conventions header refers to it via `guidelines/index.md`.
 - Fonts depend on fonts.googleapis.com at runtime.

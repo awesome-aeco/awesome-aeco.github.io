@@ -4,19 +4,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 const badgeMarkdown = `[![Featured in Awesome AECO](https://awesome-aeco.org/badges/featured-in-awesome-aeco.svg)](https://awesome-aeco.org/awesome/)`;
 
 const colors = [
-  { name: 'Blueprint Blue', hex: '#0B6E99', role: 'Primary brand color, links, badges' },
-  { name: 'Drafting Cyan', hex: '#38BDF8', role: 'Dark-mode accent, wireframe highlights' },
-  { name: 'Structural Navy', hex: '#0F172A', role: 'Primary dark surface, light-mode headings' },
-  { name: 'Slate Concrete', hex: '#475569', role: 'Secondary text, subtle labels' },
-  { name: 'Paper Light', hex: '#F8FAFC', role: 'Light surface background' },
-  { name: 'Hairline Grid', hex: '#E2E8F0', role: 'Dividers, borders, subtle grid lines' },
+  { name: 'Blueprint Blue', hex: '#1E88E5', role: 'Primary brand surface (logo sheet), large accents' },
+  { name: 'Blueprint Blue Deep', hex: '#1565C0', role: 'Link and accent text on light backgrounds' },
+  { name: 'Blueprint Cyan', hex: '#4FC3F7', role: 'Sheet grid lines, dark-mode accent' },
+  { name: 'Signal Red', hex: '#E53935', role: 'The compass; sponsor accents only' },
+  { name: 'Maker Yellow', hex: '#FFD600', role: 'Wordmark shadow, eyebrows, primary buttons' },
+  { name: 'Ink Black', hex: '#111111', role: 'Outlines and text in light mode' },
+  { name: 'Graphite', hex: '#4A4A4A', role: 'Secondary text' },
+  { name: 'Paper White', hex: '#FCFCFA', role: 'Page background' },
+  { name: 'Grid Blue', hex: '#CFE3F6', role: 'Drafting-grid lines' },
+  { name: 'Blueprint Navy', hex: '#0C1729', role: 'Dark-mode page background' },
   { name: 'Verified Green', hex: '#15803D', role: 'Verified badge accent' },
 ];
 ---
 
 <BaseLayout
   title="Brand Kit & Badges — Awesome AECO"
-  description="Official logos, color tokens, OpenGraph card, and embeddable badges for Awesome AECO."
+  description="Official Maker Blueprint logos, color tokens, OpenGraph card, and embeddable badges for Awesome AECO."
   canonicalPath="/brand/"
 >
   <header class="page-header">
@@ -79,17 +83,17 @@ const colors = [
       </div>
       <div class="grid-2" style="margin-block-end: 2.5rem;">
         <article class="card">
-          <h3>Light Wordmark</h3>
-          <div style="background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; display: grid; place-items: center;">
-            <img src="/brand/logo-light.svg" alt="Awesome AECO light wordmark" height="44" />
+          <h3>Light Logo</h3>
+          <div class="bg-drafting-grid" style="--bg-page: #fcfcfa; --grid-line: #cfe3f6; padding: 1.25rem; border-radius: var(--radius-sm); border: var(--line) solid var(--border); display: grid; place-items: center;">
+            <img src="/brand/logo-light.svg" alt="Awesome AECO logo for light backgrounds" height="96" />
           </div>
           <a class="card-link" href="/brand/logo-light.svg" download>Download SVG &rarr;</a>
         </article>
 
         <article class="card">
-          <h3>Dark Wordmark</h3>
-          <div style="background: #0f172a; padding: 1.25rem; border-radius: 8px; border: 1px solid #25344f; display: grid; place-items: center;">
-            <img src="/brand/logo-dark.svg" alt="Awesome AECO dark wordmark" height="44" />
+          <h3>Dark Logo</h3>
+          <div style="background: #0c1729; padding: 1.25rem; border-radius: var(--radius-sm); border: var(--line) solid var(--border); display: grid; place-items: center;">
+            <img src="/brand/logo-dark.svg" alt="Awesome AECO logo for dark backgrounds" height="96" />
           </div>
           <a class="card-link" href="/brand/logo-dark.svg" download>Download SVG &rarr;</a>
         </article>
@@ -111,7 +115,7 @@ const colors = [
           <img
             src="/brand/og-card.png"
             alt="Awesome AECO OpenGraph preview card"
-            style="width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border);"
+            style="width: 100%; height: auto; border-radius: var(--radius-sm); border: var(--line) solid var(--border);"
           />
           <div style="display: flex; gap: 1rem;">
             <a class="card-link" href="/brand/og-card.png" download>Download PNG &rarr;</a>

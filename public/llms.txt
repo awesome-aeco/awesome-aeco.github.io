@@ -4,7 +4,7 @@
 
 ## Directory & Machine-Readable Data
 
-- [Awesome AECO Directory (web)](https://awesome-aeco.org/awesome/): Searchable, filterable web directory of 212+ curated AECO tools.
+- [Awesome AECO Directory (web)](https://awesome-aeco.org/awesome/): Searchable, filterable web directory of 240+ curated AECO tools.
 - [Structured Catalog (JSON)](https://awesome-aeco.org/data/catalog.json): Enriched JSON dataset with GitHub stars, licenses, primary languages, tags, and archived status (CC BY 4.0).
 - [readme.md (raw Markdown)](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/readme.md): Canonical curated list in plain Markdown (CC0 1.0).
 - [Weekly Movers & Shakers](https://awesome-aeco.org/movers/): Weekly star velocity, new additions, and archived repo alerts.
