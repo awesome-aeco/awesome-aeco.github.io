@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GUIDES, guidePath } from '../../lib/guides';
+import { SITE_URL } from '../../lib/seo';
+---
+
+<BaseLayout
+  title="Guides: Choosing Open-Source AECO Software | Awesome AECO"
+  description="Answer-first guides to choosing open-source software for architecture, engineering and construction: IFC viewers, alternatives to Revit and more, with comparison tables."
+  canonicalPath="/guides/"
+  breadcrumbs={[{ name: 'Guides' }]}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Awesome AECO guides',
+    itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.headline, url: `${SITE_URL}${guidePath(g.slug)}` })),
+  }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Guides to choosing open-source AECO software</h1>
+      <p>
+        Each guide answers one question, compares the tools from the <a href="/awesome/">directory</a> in a table,
+        and says plainly where open-source options fall short. For the standards behind them, see <a href="/learn/">Learn</a>.
+      </p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container grid-2">
+      {GUIDES.map((g) => (
+        <article class="card">
+          <h2 style="font-size: 1.2rem; margin-block: 0 0.5rem;">{g.headline}</h2>
+          <p style="margin: 0 0 0.5rem;">{g.answer}</p>
+          <a class="card-link" href={guidePath(g.slug)}>Read the guide &rarr;</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

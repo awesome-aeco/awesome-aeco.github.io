@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
 import type { CatalogEntry } from '../../lib/data';
+import { GUIDES, guidePath } from '../../lib/guides';
 import {
   licenseUrl,
   categoryPath,
@@ -29,6 +30,7 @@ const gh = entry.github;
 const license = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
 const licenseHref = licenseUrl(license);
 const LIST_REPO = 'https://github.com/awesome-aeco/Awesome-AECO';
+const guides = GUIDES.filter((g) => g.toolIds.includes(entry.id));
 // Provenance links: where the entry lives, its edit history, and open discussion about it.
 const historyUrl = `${LIST_REPO}/commits/main/readme.md`;
 const discussUrl = `${LIST_REPO}/issues?q=${encodeURIComponent(`"${entry.name}"`)}`;
@@ -161,6 +163,14 @@ const jsonLd = [
             <p>{f.a}</p>
           </>
         ))}
+        {guides.length > 0 && (
+          <>
+            <h3 style="font-size: 1rem;">Compared in our guides</h3>
+            <ul>
+              {guides.map((g) => <li><a href={guidePath(g.slug)}>{g.headline}</a></li>)}
+            </ul>
+          </>
+        )}
         <h3 style="font-size: 1rem;">Who maintains this entry?</h3>
         <p>
           The entry is one line in the community-curated

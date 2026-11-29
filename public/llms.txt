@@ -8,6 +8,7 @@
 - [Structured Catalog (JSON)](https://awesome-aeco.org/data/catalog.json): Enriched JSON dataset with GitHub stars, licenses, primary languages, tags, and archived status (CC BY 4.0).
 - [readme.md (raw Markdown)](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/readme.md): Canonical curated list in plain Markdown (CC0 1.0).
 - [Full catalog in plain text (llms-full.txt)](https://awesome-aeco.org/llms-full.txt): Every tool with description, language, license, stars, last commit, tags and links, grouped by category.
+- [Guides](https://awesome-aeco.org/guides/): Answer-first comparison guides, e.g. [open-source IFC viewers compared](https://awesome-aeco.org/guides/open-source-ifc-viewers/) and [open-source alternatives to Revit](https://awesome-aeco.org/guides/open-source-alternatives-to-revit/).
 - [Browse by category](https://awesome-aeco.org/categories/): One page per AECO category (BIM, CAD, Revit, simulation, energy, GIS, cost estimation, AI and more).
 - [Browse by standard & tag](https://awesome-aeco.org/tags/): Tools grouped by open standard or platform (IFC, IDS, BCF, CityGML, DWG/DXF, MCP, Revit, Rhino).
 - Per-tool pages: `https://awesome-aeco.org/tools/<id>/` (ids as in catalog.json).

@@ -1,0 +1,66 @@
+---
+import GuideLayout from '../../../layouts/GuideLayout.astro';
+---
+
+<GuideLayout slug="open-source-alternatives-to-revit">
+  <h2>The short version</h2>
+  <ul>
+    <li><strong>For BIM authoring:</strong> <a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a> (Blender) or <a href="/tools/freecad/">FreeCAD</a> with its BIM workbench. Both are free for any use, with no licence keys or subscriptions.</li>
+    <li><strong>For scripting and automation:</strong> <a href="/tools/ifcopenshell/">IfcOpenShell</a>, the library under Bonsai, reads, writes and edits IFC from Python or C++.</li>
+    <li><strong>For 2D drafting and documentation:</strong> <a href="/tools/open-cad-studio/">Open CAD Studio</a> and the other tools in the <a href="/categories/cad/">CAD category</a>.</li>
+    <li><strong>For working with Revit users:</strong> exchange IFC files, or move data between tools with <a href="/tools/speckle/">Speckle</a>.</li>
+  </ul>
+
+  <h2>Bonsai: native IFC authoring in Blender</h2>
+  <p>
+    <a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a>, formerly BlenderBIM, is an add-on for the free 3D program Blender.
+    It is developed in the <a href="/tools/ifcopenshell/">IfcOpenShell</a> project. Unlike most BIM software, it does not keep
+    its own file format and convert to IFC on export: the IFC model is the working file. This means that what you save is exactly
+    what you deliver, and IFC data from other tools is kept as it was.
+  </p>
+  <p>
+    It covers modelling with walls, slabs, openings and types, drawings and sheets, schedules, cost, construction sequencing,
+    clash detection and IDS checking. Expect a learning curve: the interface is Blender's, and the workflow follows IFC concepts
+    rather than Revit's families and views.
+  </p>
+
+  <h2>FreeCAD: parametric CAD with a BIM workbench</h2>
+  <p>
+    <a href="/tools/freecad/">FreeCAD</a> is a general parametric 3D CAD modeller. Its BIM workbench adds architectural objects
+    (walls, windows, structure, spaces), sections and IFC import and export. It suits people who also need mechanical-style
+    parametric modelling, and teams that want one free tool for both CAD and BIM. Unlike Bonsai, FreeCAD keeps its own native file
+    format (FCStd) and exchanges models with other software through IFC.
+  </p>
+
+  <h2>What you will miss coming from Revit</h2>
+  <p>Be clear about the gaps before you switch a team or a project:</p>
+  <ul>
+    <li><strong>Content libraries.</strong> Manufacturer families and regional template libraries are built for Revit first. Open tools have fewer ready-made objects.</li>
+    <li><strong>Workflow habits.</strong> Revit's families, view templates and worksharing have no exact equivalent. People need training time.</li>
+    <li><strong>Collaboration on one live model.</strong> Revit worksharing and cloud collaboration have no direct open-source replacement. Open workflows usually federate separate IFC models and track issues with <a href="/learn/bcf/">BCF</a>.</li>
+    <li><strong>Client and contract requirements.</strong> Some clients require native Revit files. Check the BIM execution plan: many public clients now ask for IFC instead.</li>
+  </ul>
+
+  <h2>A practical way to adopt them</h2>
+  <ol>
+    <li>Start where IFC is already the deliverable: openBIM tenders, public projects, or model checking.</li>
+    <li>Use Bonsai or FreeCAD to check and fix IFC files exported from Revit before you deliver them. This builds skills with little risk.</li>
+    <li>Write your information requirements as <a href="/learn/ids/">IDS</a> files, so the same checks run whatever tool made the model.</li>
+    <li>Move one small project or one discipline to an open tool, and exchange IFC with the rest of the team.</li>
+  </ol>
+
+  <h2>If you stay on Revit</h2>
+  <p>
+    Open-source tools still help. <a href="/categories/revit-plugins-extensions/">Revit plugins and extensions</a> such as
+    <a href="/tools/pyrevit/">pyRevit</a> automate work inside Revit, and IfcOpenShell can check and improve the IFC files that
+    Revit exports.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Is there a free version of Revit?</h3>
+  <p>No. Autodesk offers Revit free only to students and educators. Bonsai and FreeCAD are free, open-source BIM authoring tools for any use, including commercial work.</p>
+  <h3>Can Bonsai or FreeCAD open Revit (.rvt) files?</h3>
+  <p>Not directly. The .rvt format is closed. Export IFC from Revit and open the IFC file instead.</p>
+  <h3>Can I deliver a BIM project with only open-source software?</h3>
+  <p>Yes, if the contract accepts IFC deliverables. Bonsai is used for this in production. Check the client's requirements first.</p>
+</GuideLayout>

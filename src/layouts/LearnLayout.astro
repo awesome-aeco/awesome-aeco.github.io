@@ -2,7 +2,8 @@
 import BaseLayout from './BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
 import { loadCatalog } from '../lib/data';
-import { groupTags, byStars, slugify, SITE_URL, ORG_ID, MAINTAINER_ID } from '../lib/seo';
+import { groupTags, byStars, SITE_URL, ORG_ID, MAINTAINER_ID } from '../lib/seo';
+import { addHeadingIds } from '../lib/toc';
 import { LEARN_TOPICS, learnPath, testedVersions } from '../lib/learn';
 
 interface Props {
@@ -24,22 +25,7 @@ const relatedTools = tag ? [...tag.entries].sort(byStars).slice(0, 6) : [];
 const otherTopics = LEARN_TOPICS.filter((t) => t.slug !== slug);
 const path = learnPath(slug);
 
-// Give every H2 in the article a stable id and build an "On this page" list from them,
-// so search engines can show jump links and answer engines can cite a single section.
-const rawBody = await Astro.slots.render('default');
-const toc: { id: string; label: string }[] = [];
-const body = rawBody.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (match, attrs = '', inner) => {
-  const label = inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
-  const existing = /\sid="([^"]+)"/.exec(attrs);
-  let id = existing ? existing[1] : slugify(label);
-  if (!existing) {
-    let n = 2;
-    const base = id;
-    while (toc.some((t) => t.id === id)) id = `${base}-${n++}`;
-  }
-  toc.push({ id, label });
-  return existing ? match : `<h2 id="${id}"${attrs}>${inner}</h2>`;
-});
+const { html: body, toc } = addHeadingIds(await Astro.slots.render('default'));
 
 const articleSchema = {
   '@context': 'https://schema.org',

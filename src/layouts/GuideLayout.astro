@@ -1,0 +1,110 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import CompareTable from '../components/CompareTable.astro';
+import { loadCatalog } from '../lib/data';
+import { SITE_URL, ORG_ID, MAINTAINER_ID } from '../lib/seo';
+import { GUIDES, guidePath } from '../lib/guides';
+import { LEARN_TOPICS, learnPath } from '../lib/learn';
+import { addHeadingIds } from '../lib/toc';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const guide = GUIDES.find((g) => g.slug === slug);
+if (!guide) throw new Error(`Unknown guide: ${slug}`);
+
+const catalog = loadCatalog();
+const tools = guide.toolIds.map((id) => {
+  const entry = catalog.entries.find((e) => e.id === id);
+  if (!entry) throw new Error(`Guide ${slug} lists unknown catalog id: ${id}`);
+  return entry;
+});
+const path = guidePath(slug);
+const learnTopics = LEARN_TOPICS.filter((t) => guide.learn.includes(t.slug));
+const otherGuides = GUIDES.filter((g) => g.slug !== slug);
+const { html: body, toc } = addHeadingIds(await Astro.slots.render('default'));
+const dataDate = catalog.generated_at.slice(0, 10);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: guide.headline,
+  description: guide.description,
+  abstract: guide.answer,
+  url: `${SITE_URL}${path}`,
+  datePublished: guide.updated,
+  dateModified: guide.updated,
+  inLanguage: 'en',
+  author: { '@id': MAINTAINER_ID },
+  publisher: { '@id': ORG_ID },
+  image: `${SITE_URL}/brand/og-card.png`,
+  mentions: tools.map((t) => ({ '@type': 'SoftwareApplication', '@id': `${SITE_URL}/tools/${t.id}/#software`, name: t.name })),
+};
+---
+
+<BaseLayout
+  title={`${guide.title} | Awesome AECO`}
+  description={guide.description}
+  canonicalPath={path}
+  jsonLd={[articleSchema]}
+  ogType="article"
+  breadcrumbs={[{ name: 'Guides', path: '/guides/' }, { name: guide.headline }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <p class="hero-eyebrow">Guide</p>
+      <h1>{guide.headline}</h1>
+      <p class="learn-answer">{guide.answer}</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        Last reviewed <time datetime={guide.updated}>{guide.updated}</time>. Table data from GitHub on
+        <time datetime={catalog.generated_at}>{dataDate}</time>.
+        <a href={`https://github.com/awesome-aeco/awesome-aeco.github.io/blob/main/src/pages/guides/${slug}/index.astro`} rel="noopener noreferrer">Edit this guide</a>.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2 id="comparison">Comparison at a glance</h2>
+      <CompareTable entries={tools} caption={`${tools.length} open-source tools compared. Stars and last commit from GitHub on ${dataDate}; "—" means GitHub reports no value.`} />
+    </div>
+  </section>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container">
+      {toc.length > 2 && (
+        <nav class="page-toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading">On this page</h2>
+          <ol>
+            {toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+          </ol>
+        </nav>
+      )}
+      <article class="learn-article" set:html={body} />
+    </div>
+  </section>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container">
+      <div class="section-header"><h2>Read next</h2></div>
+      <div class="grid-3">
+        {learnTopics.map((t) => (
+          <article class="card">
+            <h3 style="margin-block-start: 0; font-size: 1.05rem;">What is {t.short}?</h3>
+            <p style="margin: 0 0 0.5rem;">{t.summary}</p>
+            <a class="card-link" href={learnPath(t.slug)}>Read about {t.short} &rarr;</a>
+          </article>
+        ))}
+        {otherGuides.map((g) => (
+          <article class="card">
+            <h3 style="margin-block-start: 0; font-size: 1.05rem;">{g.headline}</h3>
+            <p style="margin: 0 0 0.5rem;">{g.answer}</p>
+            <a class="card-link" href={guidePath(g.slug)}>Read the guide &rarr;</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

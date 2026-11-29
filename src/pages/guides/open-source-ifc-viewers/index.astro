@@ -1,0 +1,92 @@
+---
+import GuideLayout from '../../../layouts/GuideLayout.astro';
+---
+
+<GuideLayout slug="open-source-ifc-viewers">
+  <h2>Which viewer for which job</h2>
+  <table>
+    <thead>
+      <tr><th>You want to…</th><th>Use</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Open an IFC file once, in the browser</td>
+        <td><a href="/tools/online-3d-viewer/">Online 3D Viewer</a> or <a href="/tools/ifclite/">IFClite</a></td>
+        <td>Drop the file on the page. Both run in the browser and do the parsing there.</td>
+      </tr>
+      <tr>
+        <td>Check properties, storeys and IDS rules</td>
+        <td><a href="/tools/ifclite/">IFClite</a></td>
+        <td>Its viewer adds property inspection, IDS checking and BCF issues to plain viewing.</td>
+      </tr>
+      <tr>
+        <td>Put a viewer inside your own web app</td>
+        <td><a href="/tools/open-bim-components/">That Open Engine</a> or <a href="/tools/xeokit-bim-viewer/">xeokit BIM Viewer</a></td>
+        <td>Both are libraries built for embedding, with measurement, sectioning and model-tree tools.</td>
+      </tr>
+      <tr>
+        <td>View and also edit the model</td>
+        <td><a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a> or <a href="/tools/freecad/">FreeCAD</a></td>
+        <td>Desktop BIM authoring tools that read and write IFC.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Browser viewers you can use today</h2>
+  <p>
+    <strong><a href="/tools/online-3d-viewer/">Online 3D Viewer</a></strong> is a general 3D viewer that also opens IFC, STEP,
+    IGES, Rhino 3DM and FreeCAD files. It uses the <a href="/tools/ifc-js/">web-ifc</a> library for IFC. It is a good choice
+    when you receive mixed CAD and BIM files and only need to look at them. It is not an IFC-specific tool, so it shows less of the
+    model's data than a dedicated BIM viewer.
+  </p>
+  <p>
+    <strong><a href="/tools/ifclite/">IFClite</a></strong> is an IFC toolkit with a Rust core compiled to WebAssembly and a
+    WebGPU renderer. According to its documentation it reads IFC2X3, IFC4, IFC4X3 and IFC5 (IFCX). Its web viewer also opens glTF,
+    point clouds and DXF underlays, checks models against IDS files and exchanges BCF issues. WebGPU needs a recent browser.
+  </p>
+  <p>
+    <strong><a href="/tools/bimsurfer/">BIMsurfer</a></strong> is the viewer of the open-source BIMserver project. Check its
+    last commit in the table before you depend on it in a new project.
+  </p>
+
+  <h2>Libraries for building your own viewer</h2>
+  <p>
+    <strong>That Open Engine</strong> (formerly IFC.js) is three layers: <a href="/tools/ifc-js/">web-ifc</a> parses IFC in
+    WebAssembly, <a href="/tools/that-open-engine-fragments/">Fragments</a> stores large models in a compact format for fast loading,
+    and <a href="/tools/open-bim-components/">Components</a> adds viewer tools such as clipping, measurement and floor plans on
+    top of Three.js. The licences are MPL-2.0 (web-ifc) and MIT, which suits commercial applications.
+  </p>
+  <p>
+    <strong><a href="/tools/xeokit-bim-viewer/">xeokit BIM Viewer</a></strong> is a ready-made viewer on the xeokit SDK.
+    You convert IFC files ahead of time (the project points to open-source converters) and host the converted models
+    yourself. The project documents support for IFC2x3 and IFC4. It is licensed under AGPL-3.0: if you run a modified version as
+    a network service you must publish your changes, or buy the commercial licence its authors offer.
+  </p>
+
+  <h2>Desktop: viewing and editing</h2>
+  <p>
+    <strong><a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a></strong> (formerly BlenderBIM) is a Blender add-on built on
+    <a href="/tools/ifcopenshell/">IfcOpenShell</a>. It works on the IFC model directly instead of converting it, so it suits
+    checking and correcting models as well as authoring them.
+    <strong><a href="/tools/freecad/">FreeCAD</a></strong> includes a BIM workbench that imports and exports IFC. Both are heavier
+    than a browser viewer but let you change what you see. See <a href="/guides/open-source-alternatives-to-revit/">open-source
+    alternatives to Revit</a> for more about them as authoring tools.
+  </p>
+
+  <h2>How to choose</h2>
+  <ul>
+    <li><strong>Licence.</strong> MIT and MPL-2.0 tools can be embedded in closed-source products. AGPL-3.0 tools require you to share changes when you serve them over a network.</li>
+    <li><strong>Where the file goes.</strong> Online 3D Viewer and IFClite parse the model on your own device. BIMsurfer loads models from a BIMserver. If a model is confidential, run the viewer on your own server.</li>
+    <li><strong>Model size.</strong> Very large models load faster with a pre-converted format (Fragments, XKT) than with raw IFC parsed on every load.</li>
+    <li><strong>Maintenance.</strong> Use the last-commit column. A viewer with no commits for a year may not keep up with new browser versions or IFC4X3.</li>
+    <li><strong>IFC version.</strong> If you work with infrastructure (roads, rail, bridges), check IFC4X3 support in each project's documentation. Support varies.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Can I open an IFC file without installing anything?</h3>
+  <p>Yes. Online 3D Viewer and IFClite both open IFC files in a web browser, with no account and no install.</p>
+  <h3>Are free IFC viewers safe for confidential models?</h3>
+  <p>Online 3D Viewer and IFClite parse the file in your browser instead of uploading it. Because they are open source, you can also run them on your own server, so the model never leaves your network.</p>
+  <h3>What is the difference between an IFC viewer and a BIM authoring tool?</h3>
+  <p>A viewer shows the geometry and data and may add measurement, sectioning or issue tracking. An authoring tool such as Bonsai or FreeCAD also changes the model and writes a new IFC file.</p>
+</GuideLayout>
