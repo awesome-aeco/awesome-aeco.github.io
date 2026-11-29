@@ -1,0 +1,193 @@
+/* Awesome AECO — "Maker Blueprint" design tokens
+ * Source of truth for the brand: primary blueprint blue, compass red,
+ * maker yellow, hard black outlines, drafting-grid paper.
+ * Synced to the claude.ai Design System artifact via /design-sync (.design-sync/).
+ */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap");
+
+:root {
+  /* ── Raw palette ─────────────────────────────── */
+  --blueprint-blue: #1e88e5;
+  --blueprint-blue-deep: #1565c0;
+  --blueprint-cyan: #4fc3f7;
+  --signal-red: #e53935;
+  --signal-red-deep: #c62828;
+  --maker-yellow: #ffd600;
+  --maker-yellow-deep: #f2b800;
+  --ink-black: #111111;
+  --graphite: #4a4a4a;
+  --paper-white: #fcfcfa;
+  --white: #ffffff;
+  --grid-blue: #cfe3f6;
+  --grid-grey: #e4e4e4;
+  --sponsor-cream: #fff8d6;
+
+  /* ── Semantic tokens (light) ─────────────────── */
+  --bg-paper: var(--white);
+  --bg-page: var(--paper-white);
+  --bg-surface: #f4f8fc;
+  --ink-primary: var(--ink-black);
+  --ink-muted: var(--graphite);
+  --ink-inverse: var(--white);
+  --accent: var(--blueprint-blue);
+  --accent-hover: var(--blueprint-blue-deep);
+  --highlight: var(--maker-yellow);
+  --danger: var(--signal-red);
+  --sponsor-tint: var(--sponsor-cream);
+  --grid-line: var(--grid-blue);
+
+  /* ── Lines, radii, shadows ───────────────────── */
+  --border-width: 3px;
+  --border-width-thin: 2px;
+  --border-color: var(--ink-black);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  --shadow-hard: 5px 5px 0 0 var(--ink-black);
+  --shadow-hard-sm: 3px 3px 0 0 var(--ink-black);
+  --shadow-hard-yellow: 5px 5px 0 0 var(--maker-yellow);
+
+  /* ── Type ────────────────────────────────────── */
+  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.75rem;
+  --text-4xl: 3.75rem;
+
+  /* ── Spacing ─────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --grid-size: 24px;
+}
+
+/* Dark: blueprint-navy paper, outlines flip to paper white */
+[data-theme="dark"] {
+  --bg-paper: #13233d;
+  --bg-page: #0c1729;
+  --bg-surface: #182c4b;
+  --ink-primary: #f5f7fa;
+  --ink-muted: #b6c2d4;
+  --ink-inverse: var(--ink-black);
+  --accent: var(--blueprint-cyan);
+  --accent-hover: #81d4fa;
+  --sponsor-tint: #2b2a17;
+  --grid-line: rgba(79, 195, 247, 0.14);
+  --border-color: #f5f7fa;
+  --shadow-hard: 5px 5px 0 0 var(--maker-yellow);
+  --shadow-hard-sm: 3px 3px 0 0 var(--maker-yellow);
+}
+
+/* ── Utilities used across the brand ───────────── */
+.bg-drafting-grid {
+  background-color: var(--bg-page);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-black);
+  padding: var(--space-1) 0.6rem;
+  border: var(--border-width-thin) solid var(--ink-black);
+  background: var(--maker-yellow);
+  border-radius: var(--radius-sm);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+  text-shadow: 3px 3px 0 var(--maker-yellow);
+}
+
+.btn-maker,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-base);
+  padding: 0.7rem 1.25rem;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn-maker {
+  background: var(--maker-yellow);
+  color: var(--ink-black);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.btn-outline {
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.btn-maker:hover,
+.btn-outline:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hard);
+}
+
+.btn-maker:active,
+.btn-outline:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.btn-maker:focus-visible,
+.btn-outline:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.card-maker {
+  background: var(--bg-paper);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-hard);
+}
+
+.sponsor-card {
+  background: var(--sponsor-tint);
+  border: var(--border-width) solid var(--border-color);
+  border-left: 8px solid var(--signal-red);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-hard);
+}
+
+.tag-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+}

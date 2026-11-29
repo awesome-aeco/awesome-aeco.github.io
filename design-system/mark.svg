@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Awesome AECO mark">
+  <title>Awesome AECO mark</title>
+  <!-- Paper with drafting grid -->
+  <rect width="512" height="512" fill="#ffffff"/>
+  <g stroke="#cfe3f6" stroke-width="2">
+    <path d="M32 32V480M64 32V480M96 32V480M128 32V480M160 32V480M192 32V480M224 32V480M256 32V480M288 32V480M320 32V480M352 32V480M384 32V480M416 32V480M448 32V480M480 32V480"/>
+    <path d="M32 32H480M32 64H480M32 96H480M32 128H480M32 160H480M32 192H480M32 224H480M32 256H480M32 288H480M32 320H480M32 352H480M32 384H480M32 416H480M32 448H480M32 480H480"/>
+  </g>
+  <rect x="8" y="8" width="496" height="496" fill="none" stroke="#111111" stroke-width="16"/>
+  <!-- Yellow "E" block behind -->
+  <path d="M176 150H408V390H176Z" fill="#ffd600" stroke="#111111" stroke-width="12" stroke-linejoin="miter"/>
+  <!-- Blue sheet with "E" notch -->
+  <path d="M104 100H384V200H320V290H384V384H104Z" fill="#1e88e5" stroke="#111111" stroke-width="12" stroke-linejoin="miter"/>
+  <!-- Compass: adjuster bar -->
+  <rect x="150" y="246" width="212" height="18" rx="9" fill="#bdbdbd" stroke="#111111" stroke-width="8"/>
+  <!-- Compass legs -->
+  <g fill="#e53935" stroke="#111111" stroke-width="12" stroke-linejoin="round">
+    <path d="M230 160L268 172L178 430L146 420Z"/>
+    <path d="M282 160L244 172L334 430L366 420Z"/>
+    <!-- Head -->
+    <path d="M220 100H292V160L272 186H240L220 160Z"/>
+    <!-- Handle -->
+    <rect x="240" y="52" width="32" height="56" rx="8"/>
+  </g>
+  <!-- Hinge screw -->
+  <circle cx="256" cy="132" r="13" fill="#bdbdbd" stroke="#111111" stroke-width="7"/>
+  <!-- Needle tips -->
+  <g stroke="#111111" stroke-width="10" stroke-linecap="round">
+    <path d="M160 428L150 462"/>
+    <path d="M352 428L362 462"/>
+  </g>
+</svg>

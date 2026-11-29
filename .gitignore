@@ -6,3 +6,10 @@ src/synced/
 public/brand/
 public/badges/
 public/data/
+
+# design-sync scratch
+.ds-sync/
+ds-bundle/
+.design-sync/.cache/
+.design-sync/learnings/
+.design-sync/node_modules

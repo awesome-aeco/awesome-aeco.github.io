@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-label="Awesome AECO — Open-Source Toolkit">
+  <title>Awesome AECO — Open-Source Toolkit</title>
+  <!-- Blueprint sheet -->
+  <rect x="36" y="64" width="190" height="190" fill="#1e88e5" stroke="#111111" stroke-width="7"/>
+  <g stroke="#4fc3f7" stroke-width="3">
+    <rect x="50" y="78" width="162" height="162" fill="none"/>
+    <path d="M77 78V240M104 78V240M131 78V240M158 78V240M185 78V240"/>
+    <path d="M50 105H212M50 132H212M50 159H212M50 186H212M50 213H212"/>
+  </g>
+  <!-- Compass "A" -->
+  <g fill="#e53935" stroke="#111111" stroke-width="6" stroke-linejoin="round">
+    <rect x="121" y="18" width="20" height="50" rx="3"/>
+    <path d="M131 68C150 68 160 82 160 98C160 108 156 114 152 118L212 262L194 268L131 122L68 268L50 262L110 118C106 114 102 108 102 98C102 82 112 68 131 68Z"/>
+    <rect x="44" y="172" width="174" height="20" rx="10"/>
+  </g>
+  <circle cx="131" cy="96" r="11" fill="#1e88e5" stroke="#111111" stroke-width="6"/>
+  <g stroke="#111111" stroke-width="6" stroke-linecap="round">
+    <path d="M59 266L52 288"/>
+    <path d="M203 266L210 288"/>
+  </g>
+  <!-- Wordmark: black type, maker-yellow offset shadow -->
+  <g font-family="Archivo, 'Arial Black', sans-serif" font-weight="900">
+    <text x="266" y="128" font-size="66" fill="#ffd600" stroke="#ffd600" stroke-width="6" stroke-linejoin="round" transform="translate(5 5)">AWESOME</text>
+    <text x="266" y="128" font-size="66" fill="#111111">AWESOME</text>
+    <text x="264" y="222" font-size="104" fill="#ffd600" stroke="#ffd600" stroke-width="7" stroke-linejoin="round" transform="translate(6 6)">AECO</text>
+    <text x="264" y="222" font-size="104" fill="#111111">AECO</text>
+  </g>
+  <text x="268" y="266" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="27" font-weight="700" letter-spacing="1.5" fill="#111111">OPEN-SOURCE TOOLKIT</text>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "pkg": "awesome-aeco-site",
+  "globalName": "AwesomeAECO",
+  "shape": "package",
+  "cssEntry": "design-system/tokens.css",
+  "guidelinesGlob": [
+    "design-system/guidelines/*.md"
+  ],
+  "readmeHeader": ".design-sync/conventions.md"
+}
