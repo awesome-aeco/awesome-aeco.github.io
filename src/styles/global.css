@@ -793,3 +793,70 @@ pre {
   color: var(--text-muted);
   max-inline-size: 66ch;
 }
+
+/* Linked tool names, pills and breadcrumbs (programmatic SEO pages) */
+.tool-card-top h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.tool-card-top a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tool-card-top a:hover,
+.tool-card-top a:focus-visible {
+  text-decoration: underline;
+}
+
+a.pill {
+  text-decoration: none;
+}
+
+a.pill:hover,
+a.pill:focus-visible {
+  border-color: var(--border);
+}
+
+.breadcrumbs {
+  padding-block: 0.75rem 0;
+  font-size: 0.85rem;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.breadcrumbs li + li::before {
+  content: '/';
+  margin-inline-end: 0.35rem;
+}
+
+.fact-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+
+.fact-list dt {
+  font-weight: 600;
+}
+
+.fact-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

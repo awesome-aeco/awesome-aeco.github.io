@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { loadCatalog, formatNumber } from '../../lib/data';
+import type { CatalogEntry } from '../../lib/data';
+import {
+  categoryPath,
+  tagPath,
+  toolPath,
+  softwareSchema,
+  toolSummary,
+  byStars,
+  slugify,
+} from '../../lib/seo';
+
+export function getStaticPaths() {
+  const catalog = loadCatalog();
+  return catalog.entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CatalogEntry;
+}
+
+const { entry } = Astro.props;
+const catalog = loadCatalog();
+const gh = entry.github;
+const license = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
+const shortCategory = entry.category.replace(/\s*\([^)]*\)/, '');
+const tagSlugs = new Set(entry.tags.map(slugify));
+
+const alternatives = catalog.entries
+  .filter((e) => e.id !== entry.id)
+  .map((e) => ({
+    e,
+    score:
+      (e.category === entry.category ? 2 : 0) +
+      e.tags.filter((t) => tagSlugs.has(slugify(t))).length,
+  }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || byStars(a.e, b.e))
+  .slice(0, 6)
+  .map((x) => x.e);
+
+const titleBits = [license, gh?.language].filter(Boolean).join(', ');
+const title = `${entry.name}: open-source ${shortCategory} tool${titleBits ? ` (${titleBits})` : ''} | Awesome AECO`;
+const description =
+  entry.description.length > 155 ? `${entry.description.slice(0, 152).trimEnd()}…` : entry.description;
+const summary = toolSummary(entry);
+const updated = catalog.generated_at.slice(0, 10);
+
+const faq = [
+  {
+    q: `Is ${entry.name} free and open source?`,
+    a: license
+      ? `Yes. ${entry.name} is open source under the ${license} license${entry.github_url ? ` and its source code is on GitHub at ${entry.github_url}` : ''}.`
+      : `${entry.name} is listed in Awesome AECO as an open resource${entry.github_url ? `; its source code is on GitHub at ${entry.github_url}` : ''}. Check the project for its exact license terms.`,
+  },
+  ...(alternatives.length > 0
+    ? [
+        {
+          q: `What are open-source alternatives to ${entry.name}?`,
+          a: `Similar open-source ${shortCategory} tools in Awesome AECO include ${alternatives
+            .slice(0, 5)
+            .map((a) => a.name)
+            .join(', ')}.`,
+        },
+      ]
+    : []),
+];
+
+const jsonLd = [
+  softwareSchema(entry),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={toolPath(entry)}
+  jsonLd={jsonLd}
+  breadcrumbs={[
+    { name: 'Directory', path: '/awesome/' },
+    { name: shortCategory, path: categoryPath(entry.category) },
+    { name: entry.name },
+  ]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>{entry.name}</h1>
+      <p><strong>{summary}</strong></p>
+      <p style="margin-block-start: 0.75rem;">{entry.description}</p>
+      <div class="cta-row" style="margin-block-start: 1.25rem;">
+        {entry.github_url && (
+          <a class="btn btn-primary btn-sm" href={entry.github_url} rel="noopener noreferrer">
+            View on GitHub
+          </a>
+        )}
+        {entry.website && (
+          <a class="btn btn-secondary btn-sm" href={entry.website} rel="noopener noreferrer">
+            Website
+          </a>
+        )}
+        <a class="btn btn-secondary btn-sm" href={categoryPath(entry.category)}>
+          More {shortCategory} tools
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container grid-2">
+      <div class="card">
+        <h2 style="margin-block-start: 0;">Project facts</h2>
+        <dl class="fact-list">
+          <dt>Category</dt>
+          <dd><a href={categoryPath(entry.category)}>{entry.category}</a></dd>
+          {gh?.language && (<><dt>Language</dt><dd>{gh.language}</dd></>)}
+          {license && (<><dt>License</dt><dd>{license}</dd></>)}
+          {gh?.stars != null && (<><dt>GitHub stars</dt><dd>{formatNumber(gh.stars)}</dd></>)}
+          {gh?.forks != null && (<><dt>Forks</dt><dd>{formatNumber(gh.forks)}</dd></>)}
+          {gh?.pushed_at && (<><dt>Last commit</dt><dd><time datetime={gh.pushed_at}>{gh.pushed_at.slice(0, 10)}</time></dd></>)}
+          {gh && (<><dt>Status</dt><dd>{gh.archived ? 'Archived (read-only)' : 'Active repository'}</dd></>)}
+          {entry.github_repo && (<><dt>Repository</dt><dd><a href={entry.github_url ?? undefined} rel="noopener noreferrer">{entry.github_repo}</a></dd></>)}
+          {entry.website && (<><dt>Website</dt><dd><a href={entry.website} rel="noopener noreferrer">{entry.website.replace(/^https?:\/\//, '')}</a></dd></>)}
+        </dl>
+        {entry.tags.length > 0 && (
+          <>
+            <h3>Standards &amp; tags</h3>
+            <div class="pill-row">
+              {entry.tags.map((tag) => <a class="pill" href={tagPath(tag)}>{tag}</a>)}
+            </div>
+          </>
+        )}
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-block-end: 0;">
+          GitHub data refreshed {updated} from the public GitHub API.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-block-start: 0;">Questions</h2>
+        {faq.map((f) => (
+          <>
+            <h3 style="font-size: 1rem;">{f.q}</h3>
+            <p>{f.a}</p>
+          </>
+        ))}
+        <h3 style="font-size: 1rem;">Maintain {entry.name}?</h3>
+        <p>
+          Add the <a href="/brand/">Featured in Awesome AECO badge</a> to your README, or
+          <a href="https://github.com/awesome-aeco/Awesome-AECO/issues/new/choose" rel="noopener noreferrer">suggest an edit</a>
+          to this entry.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {alternatives.length > 0 && (
+    <section class="section" style="padding-block-start: 0;">
+      <div class="container">
+        <div class="section-header">
+          <h2>Alternatives to {entry.name}</h2>
+        </div>
+        <div class="tool-grid">
+          {alternatives.map((alt) => <ToolCard entry={alt} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import '../../design-system/tokens.css';
 import '../styles/global.css';
+import { SITE_URL, ORG_ID, MAINTAINER_ID } from '../lib/seo';
 
 export interface Props {
   title: string;
@@ -8,6 +9,9 @@ export interface Props {
   canonicalPath?: string;
   jsonLd?: Record<string, unknown>[];
   noindex?: boolean;
+  /** Trail after Home, e.g. [{ name: 'Directory', path: '/awesome/' }, { name: 'IfcOpenShell' }] */
+  breadcrumbs?: { name: string; path?: string }[];
+  ogType?: 'website' | 'article';
 }
 
 const {
@@ -16,9 +20,11 @@ const {
   canonicalPath = Astro.url.pathname,
   jsonLd = [],
   noindex = false,
+  breadcrumbs = [],
+  ogType = 'website',
 } = Astro.props;
 
-const siteUrl = 'https://awesome-aeco.org';
+const siteUrl = SITE_URL;
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
 const ogImage = `${siteUrl}/brand/og-card.png`;
 
@@ -32,6 +38,39 @@ const navLinks = [
 ];
 
 const currentPath = Astro.url.pathname;
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': ORG_ID,
+  name: 'Awesome AECO',
+  url: `${siteUrl}/`,
+  logo: `${siteUrl}/brand/icon.png`,
+  description:
+    'Community-curated, open directory of open-source tools for Architecture, Engineering, Construction and Operations (AECO).',
+  founder: { '@id': MAINTAINER_ID },
+  sameAs: [
+    'https://github.com/awesome-aeco',
+    'https://github.com/awesome-aeco/Awesome-AECO',
+    'https://www.npmjs.com/package/awesome-aeco-mcp',
+  ],
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((crumb, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: crumb.name,
+          ...(crumb.path ? { item: new URL(crumb.path, siteUrl).toString() } : {}),
+        })),
+      }
+    : null;
+
+const allSchemas = [organizationSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...jsonLd];
 ---
 
 <!doctype html>
@@ -44,6 +83,7 @@ const currentPath = Astro.url.pathname;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
     <link rel="icon" type="image/png" href="/brand/icon.png" />
     <meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)" />
@@ -51,7 +91,8 @@ const currentPath = Astro.url.pathname;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Awesome AECO" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -63,7 +104,7 @@ const currentPath = Astro.url.pathname;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    {jsonLd.map((schema) => (
+    {allSchemas.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
   </head>
@@ -97,6 +138,18 @@ const currentPath = Astro.url.pathname;
     </header>
 
     <main id="main-content">
+      {breadcrumbs.length > 0 && (
+        <nav class="container breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            {breadcrumbs.map((crumb) => (
+              <li>
+                {crumb.path ? <a href={crumb.path}>{crumb.name}</a> : <span aria-current="page">{crumb.name}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       <slot />
     </main>
 

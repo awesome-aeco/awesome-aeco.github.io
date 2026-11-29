@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCatalog } from '../../lib/data';
+import { CATEGORY_INTROS, categoryPath, SITE_URL } from '../../lib/seo';
+
+const catalog = loadCatalog();
+const rows = catalog.categories.map((category) => ({
+  category,
+  short: category.replace(/\s*\([^)]*\)/, ''),
+  count: catalog.entries.filter((e) => e.category === category).length,
+  intro: CATEGORY_INTROS[category] ?? '',
+}));
+---
+
+<BaseLayout
+  title="AECO Software Categories: Open-Source BIM, CAD, GIS & More | Awesome AECO"
+  description={`Browse ${catalog.stats.total_entries} open-source AECO tools by category: BIM and IFC, CAD, Revit, simulation, energy, parametric design, digital twins, GIS, cost estimation and AI.`}
+  canonicalPath="/categories/"
+  breadcrumbs={[{ name: 'Directory', path: '/awesome/' }, { name: 'Categories' }]}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Awesome AECO categories',
+    itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.short, url: `${SITE_URL}${categoryPath(r.category)}` })),
+  }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Browse open-source AECO tools by category</h1>
+      <p>{catalog.stats.total_entries} curated tools in {rows.length} categories for architecture, engineering, construction and operations.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container grid-3">
+      {rows.map((r) => (
+        <article class="card">
+          <h2 style="font-size: 1.1rem; margin-block-start: 0;">{r.short}</h2>
+          <p style="margin: 0 0 0.5rem;">{r.intro}</p>
+          <a class="card-link" href={categoryPath(r.category)}>View {r.count} {r.short} tools &rarr;</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

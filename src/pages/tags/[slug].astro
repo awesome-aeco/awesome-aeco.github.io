@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { loadCatalog, formatNumber } from '../../lib/data';
+import { groupTags, itemListSchema, byStars } from '../../lib/seo';
+import type { TagGroup } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return groupTags(loadCatalog()).map((group) => ({ params: { slug: group.slug }, props: { group } }));
+}
+
+interface Props {
+  group: TagGroup;
+}
+
+const { group } = Astro.props;
+const catalog = loadCatalog();
+const sorted = [...group.entries].sort(byStars);
+const updated = catalog.generated_at.slice(0, 10);
+const year = updated.slice(0, 4);
+const path = `/tags/${group.slug}/`;
+const categories = Array.from(new Set(sorted.map((e) => e.category.replace(/\s*\([^)]*\)/, ''))));
+const top = sorted.filter((e) => e.github?.stars != null).slice(0, 3);
+const summary = `Awesome AECO lists ${sorted.length} open-source ${group.label} tool${sorted.length === 1 ? '' : 's'} across ${categories.length} categor${categories.length === 1 ? 'y' : 'ies'} (${categories.join(', ')}).${
+  top.length ? ` The most-starred are ${top.map((e) => `${e.name} (${formatNumber(e.github?.stars)} stars)`).join(', ')}.` : ''
+}`;
+const title = `Open-Source ${group.label} Tools for AECO (${year}) | Awesome AECO`;
+const description = summary.slice(0, 160);
+// Thin pages (one tool) stay crawlable through links but are kept out of the index.
+const noindex = sorted.length < 2;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  noindex={noindex}
+  jsonLd={[itemListSchema(`Open-source ${group.label} tools`, path, sorted)]}
+  breadcrumbs={[{ name: 'Directory', path: '/awesome/' }, { name: 'Tags', path: '/tags/' }, { name: group.label }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Open-source {group.label} tools</h1>
+      <p>{summary}</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">Last updated {updated}.</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="tool-grid">
+        {sorted.map((entry) => <ToolCard entry={entry} headingLevel="h2" />)}
+      </div>
+      <p style="margin-block-start: 2rem;">Browse <a href="/tags/">all standards &amp; tags</a> or the <a href="/awesome/">full directory</a>.</p>
+    </div>
+  </section>
+</BaseLayout>

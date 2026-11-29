@@ -18,6 +18,38 @@ const mcpConfigSnippet = JSON.stringify(
   null,
   2
 );
+const aiSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'Awesome AECO catalog',
+    description: `Machine-readable catalog of ${catalog.stats.total_entries} curated open-source tools for Architecture, Engineering, Construction and Operations (AECO), enriched weekly with GitHub stars, languages, licenses, topics and archived status.`,
+    url: 'https://awesome-aeco.org/ai/',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
+    creator: { '@id': 'https://awesome-aeco.org/#organization' },
+    dateModified: catalog.generated_at,
+    keywords: ['AECO', 'BIM', 'IFC', 'CAD', 'open source', 'construction software', 'digital twin', 'GIS'],
+    distribution: [
+      { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: catalogUrl },
+      { '@type': 'DataDownload', encodingFormat: 'text/plain', contentUrl: 'https://awesome-aeco.org/llms-full.txt' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'awesome-aeco-mcp',
+    description:
+      'Model Context Protocol (MCP) server that lets AI agents search curated open-source AECO tools and check for existing libraries before building new ones.',
+    applicationCategory: 'DeveloperApplication',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    codeRepository: 'https://github.com/awesome-aeco/awesome-aeco-mcp',
+    url: 'https://awesome-aeco.org/ai/',
+    sameAs: ['https://www.npmjs.com/package/awesome-aeco-mcp', 'https://github.com/awesome-aeco/awesome-aeco-mcp'],
+    publisher: { '@id': 'https://awesome-aeco.org/#organization' },
+  },
+];
 const curlSnippet = `curl -s ${catalogUrl} | jq '.entries[] | select(.tags | index("IFC")) | {name, github_url, stars: .github.stars}'`;
 ---
 
@@ -25,6 +57,8 @@ const curlSnippet = `curl -s ${catalogUrl} | jq '.entries[] | select(.tags | ind
   title="AI & Developer Hub — Awesome AECO"
   description="Machine-readable catalog.json endpoint, llms.txt index, and AI agent contribution workflows for Awesome AECO."
   canonicalPath="/ai/"
+  jsonLd={aiSchemas}
+  breadcrumbs={[{ name: 'AI & Data' }]}
 >
   <header class="page-header">
     <div class="container">

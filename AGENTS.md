@@ -19,6 +19,8 @@ Locally the three are expected as siblings under one folder (`../Awesome-AECO`, 
   - Synced outputs (`src/synced/`, `public/brand/`, `public/badges/`, `public/data/`) are **gitignored**. Never edit them here; change the source in Awesome-AECO and push it there first.
 - `.github/workflows/deploy.yml` deploys to GitHub Pages on push to `main`, on a weekly cron, and on `repository_dispatch: sync-awesome-data` (sent by Awesome-AECO when data or `brand/**` changes). **Pushing to `main` deploys the public site.**
 - Pages: `/`, `/awesome/`, `/wanted/`, `/movers/`, `/ai/`, `/brand/`, `/about/`, `/privacy/` (all in `src/pages/`), plus a `/Awesome-AECO/` → `/awesome/` redirect in `public/`. `trailingSlash: 'always'`.
+- Generated SEO pages from `catalog.json` (helpers in `src/lib/seo.ts`, card in `src/components/ToolCard.astro`): `/tools/<id>/` (one per entry), `/categories/` + `/categories/<slug>/`, `/tags/` + `/tags/<slug>/` (tags merged case-insensitively; single-tool tag pages are `noindex` and left out of the sitemap by the filter in `astro.config.mjs`), and `/llms-full.txt` (`src/pages/llms-full.txt.ts`). Category intro copy lives in `CATEGORY_INTROS`; add one when Awesome-AECO gains a category.
+- `BaseLayout.astro` emits `Organization` JSON-LD on every page and `BreadcrumbList` plus visible breadcrumbs when a page passes `breadcrumbs`.
 
 ## Visual design: "Maker Blueprint" (adopted November 2026)
 

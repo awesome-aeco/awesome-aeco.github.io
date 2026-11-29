@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { loadCatalog, formatNumber } from '../../lib/data';
+import type { CatalogEntry } from '../../lib/data';
+import {
+  CATEGORY_INTROS,
+  categoryPath,
+  tagPath,
+  itemListSchema,
+  byStars,
+  slugify,
+} from '../../lib/seo';
+
+export function getStaticPaths() {
+  const catalog = loadCatalog();
+  return catalog.categories.map((category) => ({
+    params: { slug: slugify(category) },
+    props: { category, entries: catalog.entries.filter((e) => e.category === category) },
+  }));
+}
+
+interface Props {
+  category: string;
+  entries: CatalogEntry[];
+}
+
+const { category, entries } = Astro.props;
+const catalog = loadCatalog();
+const sorted = [...entries].sort(byStars);
+const shortCategory = category.replace(/\s*\([^)]*\)/, '');
+const intro =
+  CATEGORY_INTROS[category] ?? `Curated open-source ${shortCategory} tools for the AECO industry.`;
+const updated = catalog.generated_at.slice(0, 10);
+const year = updated.slice(0, 4);
+const top = sorted.filter((e) => e.github?.stars != null).slice(0, 3);
+const topSentence =
+  top.length > 0
+    ? `The most-starred are ${top
+        .map((e) => `${e.name} (${formatNumber(e.github?.stars)} stars)`)
+        .join(', ')}.`
+    : '';
+
+const tagCounts = new Map<string, number>();
+for (const e of entries) for (const t of e.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const relatedTags = Array.from(tagCounts.entries())
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 10)
+  .map(([t]) => t);
+
+const title = `Best Open-Source ${shortCategory} Tools (${year}) | Awesome AECO`;
+const description = `${entries.length} curated open-source ${shortCategory} tools, ranked by GitHub stars with language, license and maintenance status. ${intro}`.slice(0, 160);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={categoryPath(category)}
+  jsonLd={[itemListSchema(`Open-source ${shortCategory} tools`, categoryPath(category), sorted, intro)]}
+  breadcrumbs={[{ name: 'Directory', path: '/awesome/' }, { name: 'Categories', path: '/categories/' }, { name: shortCategory }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Open-source {shortCategory} tools</h1>
+      <p>
+        {intro} Awesome AECO lists {entries.length} of them, ranked below by GitHub stars. {topSentence}
+      </p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">Last updated {updated}.</p>
+      {relatedTags.length > 0 && (
+        <div class="pill-row" style="margin-block-start: 1rem;">
+          {relatedTags.map((t) => <a class="pill" href={tagPath(t)}>{t}</a>)}
+        </div>
+      )}
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="tool-grid">
+        {sorted.map((entry) => <ToolCard entry={entry} headingLevel="h2" showCategory={false} />)}
+      </div>
+      <p style="margin-block-start: 2rem;">
+        Missing a tool? <a href="https://github.com/awesome-aeco/Awesome-AECO/issues/new?template=suggest-resource.yml" rel="noopener noreferrer">Suggest it in one minute</a>
+        or browse <a href="/categories/">all categories</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

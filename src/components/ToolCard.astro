@@ -1,0 +1,40 @@
+---
+import type { CatalogEntry } from '../lib/data';
+import { formatShortStars } from '../lib/data';
+import { toolPath, categoryPath } from '../lib/seo';
+
+interface Props {
+  entry: CatalogEntry;
+  headingLevel?: 'h2' | 'h3';
+  showCategory?: boolean;
+}
+
+const { entry, headingLevel = 'h3', showCategory = true } = Astro.props;
+const Heading = headingLevel;
+const stars = entry.github?.stars ?? -1;
+const lang = entry.github?.language ?? '';
+const lic = entry.github?.license ?? '';
+const archived = entry.github?.archived ?? false;
+---
+
+<article class="tool-card">
+  <div class="tool-card-top">
+    <Heading><a href={toolPath(entry)}>{entry.name}</a></Heading>
+    {stars >= 0 && (
+      <span class="star-badge" title={`${stars} GitHub stars`}>★ {formatShortStars(stars)}</span>
+    )}
+  </div>
+  <p class="tool-desc">{entry.description}</p>
+  <div class="tool-tags">
+    {showCategory && <a class="pill pill-brand" href={categoryPath(entry.category)}>{entry.category}</a>}
+    {lang && <span class="pill">{lang}</span>}
+    {lic && lic !== 'NOASSERTION' && <span class="pill">{lic}</span>}
+    {entry.tags.slice(0, 3).map((tag) => <span class="pill">{tag}</span>)}
+    {archived && <span class="pill pill-warn">Archived</span>}
+  </div>
+  <div class="tool-links">
+    <a href={toolPath(entry)}>Details &rarr;</a>
+    {entry.github_url && <a href={entry.github_url} rel="noopener noreferrer">GitHub &rarr;</a>}
+    {entry.website && <a href={entry.website} rel="noopener noreferrer">Website &rarr;</a>}
+  </div>
+</article>

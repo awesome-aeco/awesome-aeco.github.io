@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCatalog } from '../../lib/data';
+import { groupTags } from '../../lib/seo';
+
+const groups = groupTags(loadCatalog());
+---
+
+<BaseLayout
+  title="Open Standards & Tags: IFC, IDS, BCF, CityGML, MCP | Awesome AECO"
+  description="Find open-source AECO tools by open standard, file format or platform: IFC, IDS, BCF, CityGML, DWG/DXF, Revit, Rhino, Grasshopper, MCP and more."
+  canonicalPath="/tags/"
+  breadcrumbs={[{ name: 'Directory', path: '/awesome/' }, { name: 'Tags' }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Open-source AECO tools by standard &amp; tag</h1>
+      <p>Filter the directory by open standard, file format or host platform.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container pill-row">
+      {groups.map((g) => (
+        <a class="pill" href={`/tags/${g.slug}/`} style="font-size: 0.9rem;">{g.label} · {g.entries.length}</a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
