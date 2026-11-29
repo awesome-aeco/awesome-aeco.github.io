@@ -39,6 +39,9 @@ jobs:
       - name: Sync data from Awesome-AECO and build site
         run: npm run build
 
+      - name: Check SEO basics (titles, descriptions, canonicals, sitemap, alt text)
+        run: npm run check:seo
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

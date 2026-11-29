@@ -1,5 +1,8 @@
 # Search engines and AI crawlers are welcome: this is a public, open resource.
+# Content signals (https://contentsignals.org/): search indexing, AI answers (RAG/grounding)
+# and AI training are all permitted. List content is CC0 1.0; catalog data is CC BY 4.0.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 User-agent: GPTBot

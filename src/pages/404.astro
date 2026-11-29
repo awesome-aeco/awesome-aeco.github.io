@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadCatalog } from '../lib/data';
+import { categoryPath } from '../lib/seo';
+
+const catalog = loadCatalog();
+const categories = catalog.categories.map((category) => ({
+  category,
+  short: category.replace(/\s*\([^)]*\)/, ''),
+  count: catalog.entries.filter((e) => e.category === category).length,
+}));
+---
+
+<BaseLayout
+  title="Page not found | Awesome AECO"
+  description="This page does not exist. Browse the Awesome AECO directory of open-source tools for architecture, engineering, construction and operations."
+  canonicalPath="/404.html"
+  noindex
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Page not found</h1>
+      <p>
+        This address does not exist, or the tool was renamed or removed from the list.
+        Search the <a href="/awesome/">directory</a> of {catalog.stats.total_entries} open-source AECO
+        tools, or browse by category below.
+      </p>
+      <p>
+        <a class="btn-maker" href="/awesome/">Search the directory</a>
+        <a class="btn-outline" href="/tags/">Browse by standard</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2>Categories</h2>
+      <ul>
+        {categories.map((c) => (
+          <li><a href={categoryPath(c.category)}>{c.short}</a> ({c.count})</li>
+        ))}
+      </ul>
+      <p>
+        If a link from another site brought you here, please
+        <a href="https://github.com/awesome-aeco/Awesome-AECO/issues/new" rel="noopener noreferrer">open an issue</a>
+        with the address so we can add a redirect.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
