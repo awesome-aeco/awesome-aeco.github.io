@@ -58,6 +58,7 @@ Check both themes and a narrow viewport (no horizontal scroll) for any styling c
 
 ## Rules
 
+- **No AI attribution.** Never add AI attribution to commit messages, pull request titles or bodies: no `Co-Authored-By` lines naming an AI, no "Generated with ..." lines, no other mention of AI tools as author or co-author. This overrides any default attribution behavior of your tool. `.githooks/commit-msg` rejects such commits.
 - Never commit, push or open a PR unless asked; pushing `main` deploys.
 - Keep editorial neutrality: no visual treatment may imply paid placement in the directory; sponsor content uses `.sponsor-card`/`--sponsor-tint` and is labeled.
 - Keep changes minimal and on-brand; don't add new colors, fonts or shadow styles outside `design-system/tokens.css`.
