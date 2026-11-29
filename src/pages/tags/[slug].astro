@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ToolCard.astro';
+import CompareTable from '../../components/CompareTable.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
-import { groupTags, itemListSchema, byStars } from '../../lib/seo';
+import { groupTags, itemListSchema, byStars, collectionPageSchema } from '../../lib/seo';
 import type { TagGroup } from '../../lib/seo';
 import { learnTopicForTag, learnPath } from '../../lib/learn';
 
@@ -37,14 +38,14 @@ const learnTopic = learnTopicForTag(group.slug);
   description={description}
   canonicalPath={path}
   noindex={noindex}
-  jsonLd={[itemListSchema(`Open-source ${group.label} tools`, path, sorted)]}
+  jsonLd={[collectionPageSchema(`Open-source ${group.label} tools`, path, catalog.generated_at), itemListSchema(`Open-source ${group.label} tools`, path, sorted)]}
   breadcrumbs={[{ name: 'Directory', path: '/awesome/' }, { name: 'Tags', path: '/tags/' }, { name: group.label }]}
 >
   <header class="page-header">
     <div class="container">
       <h1>Open-source {group.label} tools</h1>
       <p>{summary}</p>
-      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">Last updated {updated}.</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">Last updated <time datetime={catalog.generated_at}>{updated}</time>.</p>
       {learnTopic && (
         <p style="margin-block-start: 0.75rem;">
           New to {learnTopic.short}? Read <a href={learnPath(learnTopic.slug)}>What is {learnTopic.short}? {learnTopic.name} explained</a>.
@@ -55,8 +56,15 @@ const learnTopic = learnTopicForTag(group.slug);
 
   <section class="section">
     <div class="container">
+      {sorted.length > 1 && (
+        <>
+          <h2 id="compare">Compare {group.label} tools</h2>
+          <CompareTable entries={sorted} caption={`${sorted.length} open-source ${group.label} tools, sorted by GitHub stars. GitHub data from ${updated}.`} />
+        </>
+      )}
+      <h2 id="tools" style="margin-block-start: 2.5rem;">All {group.label} tools</h2>
       <div class="tool-grid">
-        {sorted.map((entry) => <ToolCard entry={entry} headingLevel="h2" />)}
+        {sorted.map((entry) => <ToolCard entry={entry} headingLevel="h3" />)}
       </div>
       <p style="margin-block-start: 2rem;">Browse <a href="/tags/">all standards &amp; tags</a> or the <a href="/awesome/">full directory</a>.</p>
     </div>

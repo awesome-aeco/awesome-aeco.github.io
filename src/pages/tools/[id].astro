@@ -4,6 +4,7 @@ import ToolCard from '../../components/ToolCard.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
 import type { CatalogEntry } from '../../lib/data';
 import {
+  licenseUrl,
   categoryPath,
   tagPath,
   toolPath,
@@ -26,6 +27,12 @@ const { entry } = Astro.props;
 const catalog = loadCatalog();
 const gh = entry.github;
 const license = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
+const licenseHref = licenseUrl(license);
+const LIST_REPO = 'https://github.com/awesome-aeco/Awesome-AECO';
+// Provenance links: where the entry lives, its edit history, and open discussion about it.
+const historyUrl = `${LIST_REPO}/commits/main/readme.md`;
+const discussUrl = `${LIST_REPO}/issues?q=${encodeURIComponent(`"${entry.name}"`)}`;
+const editUrl = `${LIST_REPO}/edit/main/readme.md`;
 const shortCategory = entry.category.replace(/\s*\([^)]*\)/, '');
 const tagSlugs = new Set(entry.tags.map(slugify));
 
@@ -125,7 +132,7 @@ const jsonLd = [
           <dt>Category</dt>
           <dd><a href={categoryPath(entry.category)}>{entry.category}</a></dd>
           {gh?.language && (<><dt>Language</dt><dd>{gh.language}</dd></>)}
-          {license && (<><dt>License</dt><dd>{license}</dd></>)}
+          {license && (<><dt>License</dt><dd>{licenseHref ? <a href={licenseHref} rel="noopener noreferrer">{license}</a> : license}</dd></>)}
           {gh?.stars != null && (<><dt>GitHub stars</dt><dd>{formatNumber(gh.stars)}</dd></>)}
           {gh?.forks != null && (<><dt>Forks</dt><dd>{formatNumber(gh.forks)}</dd></>)}
           {gh?.pushed_at && (<><dt>Last commit</dt><dd><time datetime={gh.pushed_at}>{gh.pushed_at.slice(0, 10)}</time></dd></>)}
@@ -154,6 +161,17 @@ const jsonLd = [
             <p>{f.a}</p>
           </>
         ))}
+        <h3 style="font-size: 1rem;">Who maintains this entry?</h3>
+        <p>
+          The entry is one line in the community-curated
+          <a href={`${LIST_REPO}/blob/main/readme.md`} rel="noopener noreferrer">Awesome AECO list</a>
+          (CC0 1.0). GitHub facts are refreshed automatically from the public API.
+        </p>
+        <p class="cta-row" style="margin-block-start: 0.5rem;">
+          <a class="btn btn-secondary btn-sm" href={editUrl} rel="noopener noreferrer">Edit this entry</a>
+          <a class="btn btn-secondary btn-sm" href={historyUrl} rel="noopener noreferrer">View history</a>
+          <a class="btn btn-secondary btn-sm" href={discussUrl} rel="noopener noreferrer">Discuss</a>
+        </p>
         <h3 style="font-size: 1rem;">Maintain {entry.name}?</h3>
         <p>
           Add the <a href="/brand/">Featured in Awesome AECO badge</a> to your README, or

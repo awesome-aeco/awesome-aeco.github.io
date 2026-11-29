@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadCatalog, formatNumber } from '../lib/data';
-import { currentMovers } from '../lib/weekly';
+import { currentMovers, loadWeeklyReports } from '../lib/weekly';
+import { categoryPath } from '../lib/seo';
 
 const catalog = loadCatalog();
 
 // Star gains since the last weekly snapshot; top starred when nothing has moved yet.
-const withDelta = currentMovers(catalog).risers;
+const live = currentMovers(catalog);
+const withDelta = live.risers;
 const hasDeltas = withDelta.length > 0;
 const topMovers = (
   hasDeltas
@@ -17,6 +19,22 @@ const topMovers = (
         .map((entry) => ({ entry, delta: 0 }))
 ).slice(0, 5);
 const updatedDate = catalog.generated_at.slice(0, 10);
+
+// Recently added tools, newest first: this week's additions (dated by the catalog build),
+// then each completed week's additions (dated by the week's closing snapshot).
+const ids = new Set(catalog.entries.map((e) => e.id));
+const recentlyAdded = [
+  ...live.added.map((e) => ({ id: e.id, name: e.name, category: e.category, date: catalog.generated_at })),
+  ...loadWeeklyReports().flatMap((r) => r.added.map((a) => ({ ...a, date: r.publishedAt }))),
+]
+  .filter((a, i, arr) => ids.has(a.id) && arr.findIndex((b) => b.id === a.id) === i)
+  .slice(0, 8);
+
+const categoryRows = catalog.categories.map((category) => ({
+  category,
+  short: category.replace(/\s*\([^)]*\)/, ''),
+  count: catalog.entries.filter((e) => e.category === category).length,
+}));
 
 const webSiteSchema = {
   '@context': 'https://schema.org',
@@ -38,6 +56,7 @@ const webSiteSchema = {
       description:
         'The open-source hub and curated directory for Architecture, Engineering, Construction, and Operations (AECO).',
       license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      dateModified: catalog.generated_at,
       sameAs: 'https://github.com/awesome-aeco/Awesome-AECO',
       author: { '@id': 'https://www.wikidata.org/wiki/Q132189472' },
       publisher: { '@id': 'https://www.wikidata.org/wiki/Q132189472' },
@@ -94,7 +113,7 @@ const webSiteSchema = {
           <span class="stat-label">GitHub Repositories</span>
         </div>
         <div class="stat-box">
-          <span class="stat-value">{updatedDate}</span>
+          <span class="stat-value"><time datetime={catalog.generated_at}>{updatedDate}</time></span>
           <span class="stat-label">Last Enriched</span>
         </div>
       </div>
@@ -169,6 +188,38 @@ const webSiteSchema = {
       </ol>
     </div>
   </section>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container">
+      <div class="section-header">
+        <h2>Browse by category</h2>
+        <a href="/categories/">All categories &rarr;</a>
+      </div>
+      <div class="pill-row">
+        {categoryRows.map((c) => <a class="pill" href={categoryPath(c.category)}>{c.short} ({c.count})</a>)}
+      </div>
+    </div>
+  </section>
+
+  {recentlyAdded.length > 0 && (
+    <section class="section" style="padding-block-start: 0;">
+      <div class="container">
+        <div class="section-header">
+          <h2>Recently added</h2>
+          <a href="/movers/">Weekly digest &rarr;</a>
+        </div>
+        <ul class="recent-list">
+          {recentlyAdded.map((a) => (
+            <li>
+              <a href={`/tools/${a.id}/`} style="font-weight: 700;">{a.name}</a>
+              <span class="pill">{a.category.replace(/\s*\([^)]*\)/, '')}</span>
+              <time datetime={a.date}>{a.date.slice(0, 10)}</time>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <section class="section" style="padding-block-start: 0;">
     <div class="container">

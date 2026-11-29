@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ToolCard.astro';
+import CompareTable from '../../components/CompareTable.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
 import type { CatalogEntry } from '../../lib/data';
 import {
@@ -10,6 +11,7 @@ import {
   itemListSchema,
   byStars,
   slugify,
+  collectionPageSchema,
 } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -56,7 +58,10 @@ const description = `${entries.length} curated open-source ${shortCategory} tool
   title={title}
   description={description}
   canonicalPath={categoryPath(category)}
-  jsonLd={[itemListSchema(`Open-source ${shortCategory} tools`, categoryPath(category), sorted, intro)]}
+  jsonLd={[
+    collectionPageSchema(`Open-source ${shortCategory} tools`, categoryPath(category), catalog.generated_at),
+    itemListSchema(`Open-source ${shortCategory} tools`, categoryPath(category), sorted, intro),
+  ]}
   breadcrumbs={[{ name: 'Directory', path: '/awesome/' }, { name: 'Categories', path: '/categories/' }, { name: shortCategory }]}
 >
   <header class="page-header">
@@ -65,7 +70,7 @@ const description = `${entries.length} curated open-source ${shortCategory} tool
       <p>
         {intro} Awesome AECO lists {entries.length} of them, ranked below by GitHub stars. {topSentence}
       </p>
-      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">Last updated {updated}.</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">Last updated <time datetime={catalog.generated_at}>{updated}</time>.</p>
       {relatedTags.length > 0 && (
         <div class="pill-row" style="margin-block-start: 1rem;">
           {relatedTags.map((t) => <a class="pill" href={tagPath(t)}>{t}</a>)}
@@ -76,8 +81,11 @@ const description = `${entries.length} curated open-source ${shortCategory} tool
 
   <section class="section">
     <div class="container">
+      <h2 id="compare">Compare {shortCategory} tools</h2>
+      <CompareTable entries={sorted} caption={`${entries.length} open-source ${shortCategory} tools, sorted by GitHub stars. GitHub data from ${updated}.`} />
+      <h2 id="tools" style="margin-block-start: 2.5rem;">All {shortCategory} tools</h2>
       <div class="tool-grid">
-        {sorted.map((entry) => <ToolCard entry={entry} headingLevel="h2" showCategory={false} />)}
+        {sorted.map((entry) => <ToolCard entry={entry} headingLevel="h3" showCategory={false} />)}
       </div>
       <p style="margin-block-start: 2rem;">
         Missing a tool? <a href="https://github.com/awesome-aeco/Awesome-AECO/issues/new?template=suggest-resource.yml" rel="noopener noreferrer">Suggest it in one minute</a>

@@ -1,0 +1,47 @@
+---
+// Comparison table for a set of tools: one row per tool with the facts AI answer engines and
+// readers compare on. Licence ids link to their SPDX page so the claim can be checked.
+import type { CatalogEntry } from '../lib/data';
+import { formatNumber } from '../lib/data';
+import { toolPath, licenseUrl } from '../lib/seo';
+
+interface Props {
+  entries: CatalogEntry[];
+  caption: string;
+}
+
+const { entries, caption } = Astro.props;
+---
+
+<div class="compare-table-wrap">
+  <table class="compare-table">
+    <caption>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Tool</th>
+        <th scope="col">What it does</th>
+        <th scope="col">License</th>
+        <th scope="col">Language</th>
+        <th scope="col" class="num">Stars</th>
+        <th scope="col">Last commit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {entries.map((e) => {
+        const gh = e.github;
+        const lic = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
+        const licHref = licenseUrl(lic);
+        return (
+          <tr>
+            <th scope="row"><a href={toolPath(e)}>{e.name}</a>{gh?.archived && <span class="pill pill-warn">Archived</span>}</th>
+            <td>{e.description}</td>
+            <td>{lic ? (licHref ? <a href={licHref} rel="noopener noreferrer">{lic}</a> : lic) : '—'}</td>
+            <td>{gh?.language ?? '—'}</td>
+            <td class="num">{gh?.stars != null ? formatNumber(gh.stars) : '—'}</td>
+            <td>{gh?.pushed_at ? <time datetime={gh.pushed_at}>{gh.pushed_at.slice(0, 10)}</time> : '—'}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>

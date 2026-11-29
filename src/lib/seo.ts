@@ -151,3 +151,24 @@ export function toolSummary(entry: CatalogEntry): string {
   }
   return parts.join(' ');
 }
+
+/** SPDX licence id → its canonical spdx.org page, or null for unknown/unasserted licences. */
+export function licenseUrl(license: string | null | undefined): string | null {
+  if (!license || license === 'NOASSERTION' || license === 'Other') return null;
+  return `https://spdx.org/licenses/${license}.html`;
+}
+
+/** CollectionPage wrapper so listing pages carry a machine-readable dateModified. */
+export function collectionPageSchema(name: string, path: string, dateModified: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${SITE_URL}${path}#page`,
+    name,
+    url: `${SITE_URL}${path}`,
+    dateModified,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+    publisher: { '@id': ORG_ID },
+  };
+}
