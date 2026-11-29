@@ -1,0 +1,63 @@
+# Agent instructions — awesome-aeco.github.io
+
+Guidance for AI coding agents (Claude Code, Codex, Copilot, Cursor, Gemini, etc.) working on the **Awesome AECO website**, served at <https://awesome-aeco.org/>.
+
+## The three repositories
+
+| Repo | Role |
+| --- | --- |
+| [`awesome-aeco/Awesome-AECO`](https://github.com/awesome-aeco/Awesome-AECO) | Single source of truth: `readme.md` (the list), `data/catalog.json`, `data/movers.md`, `brand/`, `badges/`, `TRADEMARK.md`. Has its own `AGENTS.md` (no-AI-attribution rule there) |
+| **this repo** | Astro static site: brand hub, searchable directory, movers, AI/data docs, brand kit |
+| [`awesome-aeco/awesome-aeco-mcp`](https://github.com/awesome-aeco/awesome-aeco-mcp) | MCP server at `https://mcp.awesome-aeco.org/mcp`; reads this site's `/data/catalog.json` |
+
+Locally the three are expected as siblings under one folder (`../Awesome-AECO`, `../awesome-aeco-mcp`).
+
+## How the site is built
+
+- `npm run build` = `scripts/sync-data.mjs` + `astro build` → `dist/`. Node 22.
+- `scripts/sync-data.mjs` copies catalog, movers, readme, `TRADEMARK.md`, `brand/*` and badges from `../Awesome-AECO` when that sibling exists (and not in CI), otherwise from `raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main`.
+  - Synced outputs (`src/synced/`, `public/brand/`, `public/badges/`, `public/data/`) are **gitignored**. Never edit them here; change the source in Awesome-AECO and push it there first.
+- `.github/workflows/deploy.yml` deploys to GitHub Pages on push to `main`, on a weekly cron, and on `repository_dispatch: sync-awesome-data` (sent by Awesome-AECO when data or `brand/**` changes). **Pushing to `main` deploys the public site.**
+- Pages: `/`, `/awesome/`, `/wanted/`, `/movers/`, `/ai/`, `/brand/`, `/about/`, `/privacy/` (all in `src/pages/`), plus a `/Awesome-AECO/` → `/awesome/` redirect in `public/`. `trailingSlash: 'always'`.
+
+## Visual design: "Maker Blueprint" (adopted November 2026)
+
+Drafting-table look: thick outlines, hard offset shadows (no blur), near-square corners, Archivo display headings, maker-yellow highlights and primary buttons, drafting-grid page headers, a red compass in the logo. Dark mode follows the OS (`prefers-color-scheme`); `data-theme="dark"`/`"light"` on the root forces either.
+
+- **Tokens:** `design-system/tokens.css` is the **single source** for colors, type, spacing, radii, shadows and the brand utility classes (`.btn-maker`, `.btn-outline`, `.card-maker`, `.sponsor-card`, `.eyebrow`, `.wordmark`, `.tag-mono`, `.bg-drafting-grid`). `src/layouts/BaseLayout.astro` imports it **before** `src/styles/global.css`.
+- **`src/styles/global.css`** only aliases the site's semantic names (`--bg`, `--surface`, `--text`, `--text-muted`, `--border`, `--brand`, `--divider`, `--line`, …) onto those tokens, then styles site components. Do not reintroduce hex colors there; add or change tokens in `tokens.css`.
+- **Contrast:** `#1E88E5` (Blueprint Blue) is for surfaces only (3.6:1 on white). Link/accent text uses `--accent` = `#1565C0` in light mode and `#4FC3F7` in dark mode.
+- **Logos and badges** come from Awesome-AECO `brand/` (regenerate with its `scripts/generate_brand.py`). `design-system/mark.svg` and `design-system/logo-horizontal.svg` are copies of `brand/icon.svg` and `brand/logo-light.svg`, kept for the design-system folder.
+- **Fonts:** Archivo, Inter, JetBrains Mono from Google Fonts (the `@import` at the top of `tokens.css`; preconnects in `BaseLayout.astro`).
+- Brand rules (color roles, editorial neutrality, sponsor labeling): `design-system/guidelines/brand.md`.
+
+## claude.ai Design System artifact (`/design-sync`)
+
+The tokens are published as a tokens-only **Design System artifact** so Claude Design can build with the brand: <https://claude.ai/artifact/6uyAJpJi5tD7Wd8GctkvP3> (private to the owner unless shared).
+
+- State lives in `.design-sync/`: `config.json` (tokens-only, `cssEntry: design-system/tokens.css`), `artifact.json` (target), `conventions.md` (the header the design agent reads first), `NOTES.md` (rebuild command, known warnings, re-sync risks). Read `NOTES.md` before re-syncing.
+- After changing `design-system/tokens.css`, `guidelines/` or `.design-sync/conventions.md`, run `/design-sync` in Claude Code so the artifact matches. The artifact's page is read-only by design: change the code, then sync.
+- `.ds-sync/`, `ds-bundle/` and `.design-sync/.cache/` are scratch and gitignored.
+
+## Checking a change
+
+```bash
+npm ci
+npm run build          # must pass; it syncs data from ../Awesome-AECO first
+npx astro preview      # or serve dist/ and look at /, /awesome/, /brand/ in light AND dark mode
+```
+
+Check both themes and a narrow viewport (no horizontal scroll) for any styling change.
+
+## Status and open items (as of 2026-11-29)
+
+- Maker Blueprint re-skin and new brand assets are live (commits `9ecae72`, `782eb3d` here; `e62e410` in Awesome-AECO).
+- **`/partners/` page: deliberately not built.** `AWESOME-AECO-Design.md` (untracked, repo root) holds a Maker Blueprint draft with three sponsor tiers. The partners strategy keeps paid sponsorships and a public partners page for Phase B (audience thresholds). Before publishing it: choose one contact address (the draft mixes `awesomeaeco@gmail.com` and `sponsors@awesome-aeco.org`), use `awesome-aeco.org` not `awesome-aeco.github.io`, and get the owner's go-ahead.
+- `Gemini_Generated_Image_*.jpeg` in the repo root are the original logo concepts (untracked). Don't commit or delete them without asking.
+- `public/llms.txt` states the tool count ("240+"); update it when the catalog grows substantially.
+
+## Rules
+
+- Never commit, push or open a PR unless asked; pushing `main` deploys.
+- Keep editorial neutrality: no visual treatment may imply paid placement in the directory; sponsor content uses `.sponsor-card`/`--sponsor-tint` and is labeled.
+- Keep changes minimal and on-brand; don't add new colors, fonts or shadow styles outside `design-system/tokens.css`.
