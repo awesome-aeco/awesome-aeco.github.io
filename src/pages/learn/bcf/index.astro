@@ -1,0 +1,61 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import CodeSample from '../../../components/CodeSample.astro';
+---
+
+<LearnLayout
+  slug="bcf"
+  title="What is BCF? BIM Collaboration Format explained"
+  description="BCF is the open buildingSMART format for exchanging BIM issues between tools: topics, comments, viewpoints and IFC GlobalIds, BCF-XML files versus the BCF API, versions 2.1 and 3.0, and tested Python code."
+  about={['buildingSMART International', 'Industry Foundation Classes', 'BIM coordination', 'OpenCDE']}
+>
+  <h2>The short version</h2>
+  <ul>
+    <li><strong>The problem it solves:</strong> coordination issues ("this wall has no fire rating", "this duct clashes with that beam") get lost in emails and screenshots, and the person fixing them often uses different software from the person who found them.</li>
+    <li><strong>What BCF does:</strong> it packages each issue with the camera position, a snapshot and the <a href="/learn/ifc/">IFC</a> <code>GlobalId</code>s of the affected elements. Any tool that supports BCF can open the issue and jump to the same elements in its own copy of the model.</li>
+    <li><strong>Why it is light:</strong> the model itself is never sent, only references to it. Issue files are usually a few kilobytes.</li>
+    <li><strong>Who maintains it:</strong> BCF was developed by Tekla and Solibri and later adopted by buildingSMART International, where the Open CDE working group develops it. Versions 2.1 and 3.0 are both in use.</li>
+  </ul>
+
+  <h2>Two ways to exchange BCF</h2>
+  <table>
+    <thead><tr><th></th><th>BCF-XML (file)</th><th>BCF API</th></tr></thead>
+    <tbody>
+      <tr><td>Form</td><td>A zip archive of XML files, usually with a <code>.bcf</code> or <code>.bcfzip</code> extension</td><td>A RESTful web API</td></tr>
+      <tr><td>How issues move</td><td>Exported from one tool and imported into another, like any file</td><td>Tools read and write issues on a shared server directly</td></tr>
+      <tr><td>Good for</td><td>Sending a batch of issues, archiving, tools without a shared server</td><td>Live coordination through a common data environment, without import and export steps</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What a BCF issue contains</h2>
+  <p>Each issue is a <strong>topic</strong>. A topic has:</p>
+  <ul>
+    <li><strong>Markup</strong>: title, description, type (for example Issue, Request, Clash), status, priority, labels, the person assigned, a due date, the stage, and links to related topics and documents.</li>
+    <li><strong>Comments</strong>: the discussion, each with an author and date, optionally tied to a viewpoint.</li>
+    <li><strong>Viewpoints</strong>: a camera (perspective or orthogonal), clipping planes, and the components to select, hide or colour, identified by their IFC <code>GlobalId</code>.</li>
+    <li><strong>Snapshots</strong>: an image of each viewpoint, so the issue can be understood without opening a model.</li>
+  </ul>
+  <p>In a BCF-XML file, each topic is a folder named by its GUID, holding <code>markup.bcf</code>, one <code>.bcfv</code> file per viewpoint and any snapshots. The archive also contains <code>bcf.version</code> and project information.</p>
+
+  <h2>What it looks like in code</h2>
+  <p>
+    This script uses <code>bcf-client</code>, the BCF library from the <a href="/tools/ifcopenshell/">IfcOpenShell</a> project
+    (<code>pip install bcf-client</code>), to raise an issue about the partition wall that failed the
+    <a href="/learn/ids/">IDS check</a>, save it as a BCF 3.0 file, and read it back as another tool would.
+  </p>
+  <CodeSample file="bcf_create_and_read.py" title="Create and read a BCF file" />
+  <CodeSample file="expected/bcf_create_and_read.txt" title="Output" kind="output" />
+  <p>The saved file is a zip archive with this layout (the GUIDs differ on every run):</p>
+  <CodeSample file="expected/issues-bcf-contents.txt" title="Contents of issues.bcf" kind="output" />
+  <p class="tested-note">
+    This example has no snapshot image because it runs without a 3D viewer. Viewers and authoring tools add one
+    automatically when you create an issue on screen.
+  </p>
+
+  <h2>Things to check before you rely on BCF</h2>
+  <ul>
+    <li><strong>Version support:</strong> confirm that every tool in the chain reads and writes the same BCF version (2.1 or 3.0).</li>
+    <li><strong>Stable GlobalIds:</strong> BCF finds elements by <code>GlobalId</code>. If an authoring tool assigns new IDs on every IFC export, issues can no longer find their elements.</li>
+    <li><strong>Shared statuses:</strong> agree on the statuses and types your project uses, so a "Closed" in one tool means the same in another.</li>
+  </ul>
+</LearnLayout>

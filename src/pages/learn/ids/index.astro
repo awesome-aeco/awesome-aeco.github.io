@@ -1,0 +1,76 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import CodeSample from '../../../components/CodeSample.astro';
+---
+
+<LearnLayout
+  slug="ids"
+  title="What is IDS? Information Delivery Specification explained"
+  description="IDS is the buildingSMART XML standard for machine-checkable BIM information requirements: specifications, applicability, requirements, the six facets, what it cannot check, and tested Python code with ifctester."
+  about={['buildingSMART International', 'Industry Foundation Classes', 'ISO 19650', 'Model checking']}
+>
+  <h2>The short version</h2>
+  <ul>
+    <li><strong>The problem it solves:</strong> information requirements ("every wall must have a fire rating", "every space must have a number") usually live in PDFs and spreadsheets. People read them and check models by hand.</li>
+    <li><strong>What IDS does:</strong> it writes those requirements as an XML file (<code>.ids</code>) that software can read. The same file then checks any <a href="/learn/ifc/">IFC</a> model, in any tool that supports IDS.</li>
+    <li><strong>Status:</strong> IDS 1.0 was approved by buildingSMART International as a final standard in June 2024. Its XML schema (<code>ids.xsd</code>) is published by buildingSMART.</li>
+    <li><strong>Where it fits:</strong> buildingSMART positions IDS as a lightweight, standardised way to specify and then check information delivery, as intended by ISO 19650.</li>
+  </ul>
+
+  <h2>How an IDS file is structured</h2>
+  <p>An IDS file holds some general information (title, author, version, purpose) and a list of <strong>specifications</strong>. Each specification is one rule with two parts:</p>
+  <ul>
+    <li><strong>Applicability</strong>: which elements the rule is about. For example, "all <code>IfcWall</code> elements" or "doors whose <code>IsExternal</code> property is true".</li>
+    <li><strong>Requirements</strong>: what those elements must (or must not) have. For example, "a <code>FireRating</code> property in <code>Pset_WallCommon</code>, of type <code>IFCLABEL</code>".</li>
+  </ul>
+  <p>Each specification also names the IFC versions it applies to: <code>IFC2X3</code>, <code>IFC4</code> or <code>IFC4X3_ADD2</code>.</p>
+
+  <h2>The six facets</h2>
+  <p>Both parts are built from the same six building blocks, called facets:</p>
+  <table>
+    <thead><tr><th>Facet</th><th>Checks</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>entity</code></td><td>The IFC class, optionally with its predefined type</td><td><code>IFCDOOR</code>, or <code>IFCWALL</code> of type <code>PARTITIONING</code></td></tr>
+      <tr><td><code>attribute</code></td><td>A built-in IFC attribute</td><td><code>Name</code> must match <code>D-[0-9]{'{'}3{'}'}</code></td></tr>
+      <tr><td><code>property</code></td><td>A property in a property set, optionally its data type and value</td><td><code>Pset_WallCommon.FireRating</code> is an <code>IFCLABEL</code></td></tr>
+      <tr><td><code>classification</code></td><td>A classification reference</td><td>A Uniclass code starting with <code>EF_25</code></td></tr>
+      <tr><td><code>material</code></td><td>The assigned material</td><td>Material name is <code>Concrete</code></td></tr>
+      <tr><td><code>partOf</code></td><td>A relationship to another element</td><td>The element is contained in an <code>IfcBuildingStorey</code></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Values can be exact (<code>simpleValue</code>) or constrained with XML Schema restrictions: a list of allowed values,
+    a pattern, a numeric range or a text length. In the requirements part, most facets also take a cardinality:
+    <code>required</code>, <code>optional</code> (if present, it must match) or <code>prohibited</code>.
+  </p>
+
+  <h2>What IDS does not check</h2>
+  <p>
+    IDS checks the information attached to individual elements. It is not a clash detector and does not check
+    geometry, such as whether a corridor is wide enough or two pipes collide. Rules like that need a dedicated
+    rule-checking or clash-detection tool. Many projects use both: IDS for information delivery, other tools
+    for geometry and design rules.
+  </p>
+
+  <h2>What it looks like in code</h2>
+  <p>
+    This script uses <code>ifctester</code>, the IDS library from the <a href="/tools/ifcopenshell/">IfcOpenShell</a> project
+    (<code>pip install ifctester</code>), to write one specification, save it as <code>fire-safety.ids</code>, and check the
+    two-wall model made on the <a href="/learn/ifc/">IFC page</a>.
+  </p>
+  <CodeSample file="ids_validate.py" title="Write an IDS file and validate a model" />
+  <CodeSample file="expected/ids_validate.txt" title="Output" kind="output" />
+  <p>The generated IDS file is valid against the official IDS 1.0 schema (the test for this page checks that):</p>
+  <CodeSample file="expected/fire-safety.ids" title="fire-safety.ids" kind="output" />
+  <p class="tested-note">
+    <code>ifctester</code> can also write the results as an HTML report, or as <a href="/learn/bcf/">BCF</a> issues that other
+    BIM tools can open (<code>reporter.Html</code>, <code>reporter.Bcf</code>).
+  </p>
+
+  <h2>Who writes IDS files</h2>
+  <p>
+    Usually the party asking for the information: a client, a BIM manager or an information manager writing the
+    exchange requirements for a project. Suppliers then check their models against the same file before they
+    deliver, instead of finding out at handover that data is missing.
+  </p>
+</LearnLayout>

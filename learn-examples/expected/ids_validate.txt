@@ -1,0 +1,2 @@
+Walls have a fire rating: FAIL
+  IfcWall 'Partition wall' (3V_OYeitj4PQ$ZX3WASmka): The property set does not contain the required property

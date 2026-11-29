@@ -14,6 +14,12 @@
 - [Weekly Movers & Shakers](https://awesome-aeco.org/movers/): Star gains since the last weekly snapshot, new additions, archived repo alerts, and an archive of week-over-week reports at `/movers/<yyyy>-w<ww>/`.
 - [Weekly movers RSS feed](https://awesome-aeco.org/feed.xml): One item per completed week.
 
+## Learn (explanations with tested code)
+
+- [What is IFC?](https://awesome-aeco.org/learn/ifc/): Industry Foundation Classes (ISO 16739-1): what a model contains, versions IFC2x3 to IFC5, file formats, and IfcOpenShell code.
+- [What is IDS?](https://awesome-aeco.org/learn/ids/): Information Delivery Specification 1.0: specifications, applicability, requirements, the six facets, and ifctester code.
+- [What is BCF?](https://awesome-aeco.org/learn/bcf/): BIM Collaboration Format: topics, comments, viewpoints, BCF-XML versus the BCF API, and bcf-client code.
+
 ## For AI Agents & Contributors
 
 - [AI & Developer Hub](https://awesome-aeco.org/ai/): Integration guide for `catalog.json`, `llms.txt`, and `awesome-aeco-mcp`.

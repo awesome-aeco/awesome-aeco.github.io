@@ -1,0 +1,4 @@
+BCF version: 3.0
+[Open] Partition wall has no fire rating  (by checker@example.com)
+  comment: Fire strategy requires REI 30 for this partition.
+  viewpoint selects: ['3V_OYeitj4PQ$ZX3WASmka']

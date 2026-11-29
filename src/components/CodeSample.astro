@@ -1,0 +1,32 @@
+---
+import { readExample, EXAMPLES_REPO_URL } from '../lib/learn';
+
+interface Props {
+  /** File in learn-examples/, shown verbatim. */
+  file: string;
+  title: string;
+  /** Label for output files (terminal output, generated file) instead of source code. */
+  kind?: 'code' | 'output';
+}
+
+const { file, title, kind = 'code' } = Astro.props;
+const code = readExample(file);
+const id = `sample-${file.replace(/[^a-z0-9]+/gi, '-')}`;
+const sourceUrl = `${EXAMPLES_REPO_URL}/${file}`;
+---
+
+<figure class="code-sample">
+  <div class="copy-bar">
+    <figcaption>
+      <strong>{title}</strong>
+      <a href={sourceUrl} rel="noopener noreferrer" class="code-sample-file">{file}</a>
+    </figcaption>
+    {kind === 'code' && (
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor={id}>Copy code</button>
+        <span class="tip" role="status"></span>
+      </span>
+    )}
+  </div>
+  <pre tabindex="0"><code id={id}>{code}</code></pre>
+</figure>

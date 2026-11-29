@@ -1,0 +1,67 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import CodeSample from '../../../components/CodeSample.astro';
+---
+
+<LearnLayout
+  slug="ifc"
+  title="What is IFC? Industry Foundation Classes explained"
+  description="IFC (ISO 16739-1) is the open buildingSMART schema and file format for exchanging BIM models: what it describes, versions IFC2x3, IFC4, IFC4.3 and IFC5, file formats, and tested Python code."
+  about={['ISO 16739-1', 'buildingSMART International', 'Building information modeling', 'openBIM']}
+>
+  <h2>The short version</h2>
+  <ul>
+    <li><strong>What it is:</strong> a shared data model for the built environment. It defines what a wall, door, space, beam, road alignment or pipe segment is, how they relate, and which information they can carry.</li>
+    <li><strong>Who maintains it:</strong> buildingSMART International, a non-profit standards body. The schema is published as the international standard ISO 16739-1.</li>
+    <li><strong>What it is for:</strong> moving models between software from different vendors (for example from an architectural tool to a structural, energy or cost tool), checking models, and keeping a vendor-independent record of a project.</li>
+    <li><strong>What it is not:</strong> a replacement for each tool's native format. Most authoring software exports and imports IFC; a few open-source tools, such as Bonsai, edit IFC directly.</li>
+  </ul>
+
+  <h2>What an IFC model contains</h2>
+  <p>An IFC file is a set of objects (called entities) and the relationships between them:</p>
+  <ul>
+    <li><strong>Elements</strong> such as <code>IfcWall</code>, <code>IfcDoor</code>, <code>IfcBeam</code> or <code>IfcPipeSegment</code>, each with a <code>GlobalId</code>: a 22-character identifier that stays the same across exports, so other tools and formats (like <a href="/learn/bcf/">BCF</a>) can point at an element.</li>
+    <li><strong>A spatial structure</strong>: project, site, building, storey and space, with every element placed inside it.</li>
+    <li><strong>Property sets and quantities</strong>: named groups of values attached to elements. Standard sets such as <code>Pset_WallCommon</code> (with properties like <code>IsExternal</code> and <code>FireRating</code>) are defined by the schema; projects can add their own.</li>
+    <li><strong>Geometry and placement</strong>, from simple extrusions to boundary representations and meshes.</li>
+    <li><strong>Types, materials and classifications</strong>, such as a wall type shared by many walls, or a reference to a classification system like Uniclass or OmniClass.</li>
+  </ul>
+
+  <h2>IFC versions</h2>
+  <table>
+    <thead><tr><th>Version</th><th>Status</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>IFC2x3</td><td>Older, still widely used</td><td>Supported by most BIM software. Commonly exchanged using the Coordination View 2.0 model view.</td></tr>
+      <tr><td>IFC4</td><td>ISO 16739-1:2018</td><td>Improved geometry, properties and model views (Reference View, Design Transfer View).</td></tr>
+      <tr><td>IFC 4.3</td><td>ISO 16739-1:2024 (current)</td><td>Adds infrastructure: roads, railways, bridges, and ports and waterways, alongside buildings.</td></tr>
+      <tr><td>IFC5</td><td>In development (alpha)</td><td>A JSON-based redesign. buildingSMART describes the current examples as preliminary and not suitable for production use.</td></tr>
+    </tbody>
+  </table>
+  <p>Before you exchange files, agree on the IFC version and the model view with whoever receives them. A tool that reads IFC2x3 well may not read IFC 4.3 at all.</p>
+
+  <h2>File formats</h2>
+  <ul>
+    <li><strong><code>.ifc</code></strong>: the usual format, a plain-text STEP Physical File (ISO 10303-21). Each line is one entity, and entities refer to each other by number (<code>#12</code>).</li>
+    <li><strong><code>.ifcXML</code></strong>: the same data as XML.</li>
+    <li><strong><code>.ifcZIP</code></strong>: a compressed <code>.ifc</code> or <code>.ifcXML</code> file.</li>
+  </ul>
+
+  <h2>What it looks like in code</h2>
+  <p>
+    This script uses the open-source <a href="/tools/ifcopenshell/">IfcOpenShell</a> Python library to create a model with
+    two walls, save it as IFC4, then open it again and read each wall's storey and properties. Install it with
+    <code>pip install ifcopenshell</code>.
+  </p>
+  <CodeSample file="ifc_create_and_read.py" title="Create and read an IFC model" />
+  <CodeSample file="expected/ifc_create_and_read.txt" title="Output" kind="output" />
+  <p>The whole saved file is short enough to read. Note the header (schema and model view), the spatial structure (<code>IFCRELAGGREGATES</code>), the walls placed on the storey (<code>IFCRELCONTAINEDINSPATIALSTRUCTURE</code>) and their property sets:</p>
+  <CodeSample file="expected/demo.ifc" title="The generated file" kind="output" />
+  <p class="tested-note">GlobalIds and timestamps differ on every run. The partition wall has no fire rating on purpose: the <a href="/learn/ids/">IDS</a> and <a href="/learn/bcf/">BCF</a> pages check and report it.</p>
+
+  <h2>How IFC relates to IDS and BCF</h2>
+  <ul>
+    <li><a href="/learn/ids/"><strong>IDS</strong></a> states which information an IFC model must contain, so it can be checked automatically.</li>
+    <li><a href="/learn/bcf/"><strong>BCF</strong></a> carries issues about an IFC model between tools, pointing at elements by their <code>GlobalId</code>.</li>
+  </ul>
+  <p>Together with IFC they make up the core of openBIM: exchanging, specifying and coordinating building information with open standards instead of one vendor's file format.</p>
+</LearnLayout>

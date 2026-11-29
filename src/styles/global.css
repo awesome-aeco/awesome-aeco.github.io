@@ -860,3 +860,61 @@ a.pill:focus-visible {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
+/* /learn/ explanation pages */
+.learn-article {
+  max-inline-size: 75ch;
+}
+
+.learn-article h2 {
+  margin-block-start: 2.5rem;
+}
+
+.learn-article table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.learn-article th,
+.learn-article td {
+  text-align: start;
+  vertical-align: top;
+  padding: 0.5rem 0.75rem;
+  border-block-end: var(--line-thin) solid var(--divider);
+}
+
+.learn-answer {
+  font-size: 1.1rem;
+  color: var(--text);
+  max-inline-size: 70ch;
+}
+
+.code-sample {
+  margin: 1.5rem 0;
+}
+
+.code-sample figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.code-sample-file {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.code-sample pre {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.tested-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}

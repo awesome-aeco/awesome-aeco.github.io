@@ -4,6 +4,7 @@ import ToolCard from '../../components/ToolCard.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
 import { groupTags, itemListSchema, byStars } from '../../lib/seo';
 import type { TagGroup } from '../../lib/seo';
+import { learnTopicForTag, learnPath } from '../../lib/learn';
 
 export function getStaticPaths() {
   return groupTags(loadCatalog()).map((group) => ({ params: { slug: group.slug }, props: { group } }));
@@ -28,6 +29,7 @@ const title = `Open-Source ${group.label} Tools for AECO (${year}) | Awesome AEC
 const description = summary.slice(0, 160);
 // Thin pages (one tool) stay crawlable through links but are kept out of the index.
 const noindex = sorted.length < 2;
+const learnTopic = learnTopicForTag(group.slug);
 ---
 
 <BaseLayout
@@ -43,6 +45,11 @@ const noindex = sorted.length < 2;
       <h1>Open-source {group.label} tools</h1>
       <p>{summary}</p>
       <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">Last updated {updated}.</p>
+      {learnTopic && (
+        <p style="margin-block-start: 0.75rem;">
+          New to {learnTopic.short}? Read <a href={learnPath(learnTopic.slug)}>What is {learnTopic.short}? {learnTopic.name} explained</a>.
+        </p>
+      )}
     </div>
   </header>
 

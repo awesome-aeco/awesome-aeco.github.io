@@ -1,0 +1,3 @@
+Schema: IFC4
+1NPRrUeK11twM6k$J_tILT  External wall   storey=Ground floor  IsExternal=True  FireRating=REI 60
+3V_OYeitj4PQ$ZX3WASmka  Partition wall  storey=Ground floor  IsExternal=False  FireRating=None

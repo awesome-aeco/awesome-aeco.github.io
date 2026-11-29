@@ -1,0 +1,107 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { loadCatalog } from '../lib/data';
+import { groupTags, byStars, SITE_URL, ORG_ID, MAINTAINER_ID } from '../lib/seo';
+import { LEARN_TOPICS, learnPath, testedVersions } from '../lib/learn';
+
+interface Props {
+  slug: string;
+  /** <title>, about 60 characters before the site suffix. */
+  title: string;
+  description: string;
+  /** Extra schema.org `about` names besides the topic itself. */
+  about?: string[];
+}
+
+const { slug, title, description, about = [] } = Astro.props;
+const topic = LEARN_TOPICS.find((t) => t.slug === slug);
+if (!topic) throw new Error(`Unknown learn topic: ${slug}`);
+
+const catalog = loadCatalog();
+const tag = groupTags(catalog).find((g) => g.slug === topic.tagSlug);
+const relatedTools = tag ? [...tag.entries].sort(byStars).slice(0, 6) : [];
+const otherTopics = LEARN_TOPICS.filter((t) => t.slug !== slug);
+const path = learnPath(slug);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: `What is ${topic.short}? ${topic.name} explained`,
+  description,
+  abstract: topic.summary,
+  url: `${SITE_URL}${path}`,
+  datePublished: topic.updated,
+  dateModified: topic.updated,
+  inLanguage: 'en',
+  author: { '@id': MAINTAINER_ID },
+  publisher: { '@id': ORG_ID },
+  image: `${SITE_URL}/brand/og-card.png`,
+  about: [{ '@type': 'Thing', name: `${topic.name} (${topic.short})` }, ...about.map((name) => ({ '@type': 'Thing', name }))],
+  proficiencyLevel: 'Beginner',
+  dependencies: testedVersions(),
+};
+---
+
+<BaseLayout
+  title={`${title} | Awesome AECO`}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[articleSchema]}
+  ogType="article"
+  breadcrumbs={[{ name: 'Learn', path: '/learn/' }, { name: topic.short }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <p class="hero-eyebrow">Explanation · {topic.name}</p>
+      <h1>What is {topic.short}?</h1>
+      <p class="learn-answer">{topic.summary}</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        Last reviewed <time datetime={topic.updated}>{topic.updated}</time>. Code samples are run and checked
+        automatically with {testedVersions()} on Python 3.12.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <article class="learn-article">
+        <slot />
+      </article>
+    </div>
+  </section>
+
+  {relatedTools.length > 0 && (
+    <section class="section" style="padding-block-start: 0;">
+      <div class="container">
+        <div class="section-header">
+          <h2>Open-source {topic.short} tools</h2>
+          {tag && <a href={`/tags/${tag.slug}/`}>All {tag.entries.length} {topic.short} tools &rarr;</a>}
+        </div>
+        <div class="tool-grid">
+          {relatedTools.map((entry) => <ToolCard entry={entry} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container">
+      <div class="section-header"><h2>Related explanations</h2></div>
+      <div class="grid-3">
+        {otherTopics.map((t) => (
+          <article class="card">
+            <h3 style="margin-block-start: 0; font-size: 1.05rem;">What is {t.short}?</h3>
+            <p style="margin: 0 0 0.5rem;">{t.summary}</p>
+            <a class="card-link" href={learnPath(t.slug)}>Read about {t.short} &rarr;</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { initCopyButtons } from '../scripts/copy-button';
+    initCopyButtons();
+  </script>
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LEARN_TOPICS, learnPath } from '../../lib/learn';
+import { SITE_URL } from '../../lib/seo';
+---
+
+<BaseLayout
+  title="Learn openBIM: IFC, IDS and BCF Explained | Awesome AECO"
+  description="Plain-language explanations of the open standards behind openBIM: IFC for models, IDS for information requirements and BCF for issues, each with tested open-source code."
+  canonicalPath="/learn/"
+  breadcrumbs={[{ name: 'Learn' }]}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Awesome AECO explanations',
+    itemListElement: LEARN_TOPICS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `What is ${t.short}?`, url: `${SITE_URL}${learnPath(t.slug)}` })),
+  }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Learn the open standards behind openBIM</h1>
+      <p>
+        Short, tool-neutral explanations of the standards that let AECO software work together. Each page has
+        working code built with open-source tools from the <a href="/awesome/">directory</a>, run and checked automatically.
+      </p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container grid-3">
+      {LEARN_TOPICS.map((t) => (
+        <article class="card">
+          <p class="hero-eyebrow" style="margin: 0;">{t.name}</p>
+          <h2 style="font-size: 1.2rem; margin-block: 0.25rem 0.5rem;">What is {t.short}?</h2>
+          <p style="margin: 0 0 0.5rem;">{t.summary}</p>
+          <a class="card-link" href={learnPath(t.slug)}>Read about {t.short} &rarr;</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

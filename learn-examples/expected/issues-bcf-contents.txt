@@ -1,0 +1,6 @@
+project.bcfp
+bcf.version
+extensions.xml
+4d60b187-98b6-4b5f-a93f-673ef3c639b5/
+4d60b187-98b6-4b5f-a93f-673ef3c639b5/markup.bcf
+4d60b187-98b6-4b5f-a93f-673ef3c639b5/c64f10ed-b405-4159-a737-40b69414e89a.bcfv
