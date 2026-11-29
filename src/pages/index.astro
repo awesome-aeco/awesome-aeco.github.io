@@ -1,22 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadCatalog, formatNumber } from '../lib/data';
+import { currentMovers } from '../lib/weekly';
 
 const catalog = loadCatalog();
 
-const withDelta = catalog.entries
-  .filter((e) => (e.github?.stars_delta ?? 0) > 0)
-  .sort((a, b) => (b.github?.stars_delta ?? 0) - (a.github?.stars_delta ?? 0));
-
+// Star gains since the last weekly snapshot; top starred when nothing has moved yet.
+const withDelta = currentMovers(catalog).risers;
+const hasDeltas = withDelta.length > 0;
 const topMovers = (
-  withDelta.length > 0
+  hasDeltas
     ? withDelta
     : [...catalog.entries]
         .filter((e) => (e.github?.stars ?? 0) > 0)
         .sort((a, b) => (b.github?.stars ?? 0) - (a.github?.stars ?? 0))
+        .map((entry) => ({ entry, delta: 0 }))
 ).slice(0, 5);
-
-const hasDeltas = withDelta.length > 0;
 const updatedDate = catalog.generated_at.slice(0, 10);
 
 const webSiteSchema = {
@@ -150,23 +149,19 @@ const webSiteSchema = {
       </div>
 
       <ol class="mover-list">
-        {topMovers.map((entry, idx) => (
+        {topMovers.map(({ entry, delta }, idx) => (
           <li class="mover-item">
             <div class="mover-main">
               <span class="mover-rank">#{idx + 1}</span>
-              <a
-                href={entry.github_url ?? entry.website ?? '/awesome/'}
-                rel="noopener noreferrer"
-                style="font-weight: 700;"
-              >
+              <a href={`/tools/${entry.id}/`} style="font-weight: 700;">
                 {entry.name}
               </a>
               <span class="pill">{entry.category}</span>
               {entry.github?.language && <span class="pill">{entry.github.language}</span>}
             </div>
             <div class="star-badge">
-              {hasDeltas && entry.github?.stars_delta
-                ? `+${formatNumber(entry.github.stars_delta)} (${formatNumber(entry.github.stars)} ★)`
+              {hasDeltas && delta > 0
+                ? `+${formatNumber(delta)} (${formatNumber(entry.github?.stars)} ★)`
                 : `${formatNumber(entry.github?.stars)} ★`}
             </div>
           </li>

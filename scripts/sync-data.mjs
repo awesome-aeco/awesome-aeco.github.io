@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, copyFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,3 +64,28 @@ for (const item of filesToSync) {
 }
 
 console.log(`[sync] Synced ${filesToSync.length} source files.`);
+
+// Weekly star snapshots (data/weekly/*.json) power the Movers archive and RSS feed.
+// The list of weeks comes from data/weekly/index.json; a missing index means no archive yet.
+const weeklyDest = join(rootDir, 'src/synced/weekly');
+mkdirSync(weeklyDest, { recursive: true });
+
+async function readSource(relPath) {
+  const localPath = join(localSource, relPath);
+  if (useLocal) return existsSync(localPath) ? readFileSync(localPath) : null;
+  const res = await fetch(`${remoteBase}/${relPath}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to fetch ${relPath}: ${res.status} ${res.statusText}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+const weeklyIndex = await readSource('data/weekly/index.json');
+const weeks = weeklyIndex ? JSON.parse(weeklyIndex.toString('utf-8')).weeks ?? [] : [];
+for (const week of weeks) {
+  if (!/^\d{4}-W\d{2}$/.test(week)) throw new Error(`Unexpected week id in data/weekly/index.json: ${week}`);
+  const buf = await readSource(`data/weekly/${week}.json`);
+  if (!buf) throw new Error(`data/weekly/index.json lists ${week} but data/weekly/${week}.json is missing`);
+  writeFileSync(join(weeklyDest, `${week}.json`), buf);
+}
+writeFileSync(join(weeklyDest, 'index.json'), JSON.stringify({ schema_version: 1, weeks }, null, 2) + '\n');
+console.log(`[sync] Synced ${weeks.length} weekly snapshot(s).`);

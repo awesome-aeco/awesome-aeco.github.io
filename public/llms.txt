@@ -11,7 +11,8 @@
 - [Browse by category](https://awesome-aeco.org/categories/): One page per AECO category (BIM, CAD, Revit, simulation, energy, GIS, cost estimation, AI and more).
 - [Browse by standard & tag](https://awesome-aeco.org/tags/): Tools grouped by open standard or platform (IFC, IDS, BCF, CityGML, DWG/DXF, MCP, Revit, Rhino).
 - Per-tool pages: `https://awesome-aeco.org/tools/<id>/` (ids as in catalog.json).
-- [Weekly Movers & Shakers](https://awesome-aeco.org/movers/): Weekly star velocity, new additions, and archived repo alerts.
+- [Weekly Movers & Shakers](https://awesome-aeco.org/movers/): Star gains since the last weekly snapshot, new additions, archived repo alerts, and an archive of week-over-week reports at `/movers/<yyyy>-w<ww>/`.
+- [Weekly movers RSS feed](https://awesome-aeco.org/feed.xml): One item per completed week.
 
 ## For AI Agents & Contributors
 

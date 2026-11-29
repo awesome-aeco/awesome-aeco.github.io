@@ -1,20 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
+import { currentMovers, loadWeeklyReports, weekNumber, weekYear, weekRangeLabel } from '../../lib/weekly';
 
 const catalog = loadCatalog();
-
-const rising = catalog.entries
-  .filter((e) => (e.github?.stars_delta ?? 0) > 0)
-  .sort((a, b) => (b.github?.stars_delta ?? 0) - (a.github?.stars_delta ?? 0))
-  .slice(0, 15);
+const live = currentMovers(catalog);
+const rising = live.risers.slice(0, 15);
+const reports = loadWeeklyReports();
+const sinceLabel = live.since ? live.since.slice(0, 10) : null;
 
 const topStarred = [...catalog.entries]
   .filter((e) => (e.github?.stars ?? 0) > 0)
   .sort((a, b) => (b.github?.stars ?? 0) - (a.github?.stars ?? 0))
   .slice(0, 15);
 
-const newEntries = catalog.entries.filter((e) => e.is_new);
+const newEntries = live.added;
 const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
 ---
 
@@ -22,6 +22,7 @@ const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
   title="Weekly Movers & Shakers — Awesome AECO"
   description="Weekly snapshot of fastest-growing open-source AECO repositories, newly added tools, and archived projects needing review."
   canonicalPath="/movers/"
+  breadcrumbs={[{ name: 'Movers' }]}
 >
   <header class="page-header">
     <div class="container">
@@ -30,6 +31,8 @@ const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
         Generated automatically from <code>data/catalog.json</code> on{' '}
         <strong>{catalog.generated_at.slice(0, 10)}</strong> across{' '}
         {formatNumber(catalog.stats.github_repos)} tracked GitHub repositories.
+        {sinceLabel && <> Star gains are counted since the last weekly snapshot ({sinceLabel}).</>}{' '}
+        <a href="/feed.xml">Subscribe via RSS</a>.
       </p>
     </div>
   </header>
@@ -39,21 +42,21 @@ const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
       {rising.length > 0 ? (
         <div style="margin-block-end: 2.5rem;">
           <div class="section-header">
-            <h2>Fastest-Growing This Week</h2>
+            <h2>{sinceLabel ? `Fastest-Growing Since ${sinceLabel}` : 'Fastest-Growing This Week'}</h2>
           </div>
           <ol class="mover-list">
-            {rising.map((entry, idx) => (
+            {rising.map(({ entry, delta }, idx) => (
               <li class="mover-item">
                 <div class="mover-main">
                   <span class="mover-rank">#{idx + 1}</span>
-                  <a href={entry.github_url ?? '#'} rel="noopener noreferrer" style="font-weight: 700;">
+                  <a href={`/tools/${entry.id}/`} style="font-weight: 700;">
                     {entry.name}
                   </a>
                   <span class="pill">{entry.category}</span>
                   {entry.github?.language && <span class="pill">{entry.github.language}</span>}
                 </div>
                 <div class="star-badge">
-                  +{formatNumber(entry.github?.stars_delta)} ({formatNumber(entry.github?.stars)} ★)
+                  +{formatNumber(delta)} ({formatNumber(entry.github?.stars)} ★)
                 </div>
               </li>
             ))}
@@ -91,18 +94,14 @@ const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
       {newEntries.length > 0 && (
         <div style="margin-block-end: 2.5rem;">
           <div class="section-header">
-            <h2>Newly Added Tools</h2>
+            <h2>{sinceLabel ? `Added Since ${sinceLabel}` : 'Newly Added Tools'}</h2>
           </div>
           <ul class="mover-list">
             {newEntries.map((entry) => (
               <li class="mover-item">
                 <div class="mover-main">
                   <span class="pill pill-brand">New</span>
-                  <a
-                    href={entry.github_url ?? entry.website ?? '/awesome/'}
-                    rel="noopener noreferrer"
-                    style="font-weight: 700;"
-                  >
+                  <a href={`/tools/${entry.id}/`} style="font-weight: 700;">
                     {entry.name}
                   </a>
                   <span class="pill">{entry.category}</span>
@@ -141,6 +140,33 @@ const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
           </ul>
         </div>
       )}
+
+      <div style="margin-block-start: 2.5rem;">
+        <div class="section-header">
+          <h2>Weekly Archive</h2>
+          <a class="btn btn-secondary btn-sm" href="/feed.xml">RSS feed</a>
+        </div>
+        {reports.length > 0 ? (
+          <ul class="mover-list">
+            {reports.map((r) => (
+              <li class="mover-item">
+                <div class="mover-main">
+                  <a href={`/movers/${r.slug}/`} style="font-weight: 700;">Week {weekNumber(r.week)}, {weekYear(r.week)}</a>
+                  <span class="pill">{weekRangeLabel(r)}</span>
+                </div>
+                <span style="color: var(--text-muted); font-size: 0.9rem;">
+                  {r.risers[0] ? `Top mover: ${r.risers[0].name} (+${formatNumber(r.risers[0].delta)} stars)` : 'No star gains'}
+                  {r.added.length > 0 && ` · ${r.added.length} added`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p style="color: var(--text-muted);">
+            The first week-over-week report is published once a full week of snapshots has been recorded.
+          </p>
+        )}
+      </div>
     </div>
   </section>
 </BaseLayout>

@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCatalog, formatNumber } from '../../lib/data';
+import { loadWeeklyReports, weekRangeLabel, weekNumber, weekYear } from '../../lib/weekly';
+import type { WeeklyReport } from '../../lib/weekly';
+import { SITE_URL, ORG_ID, categoryPath } from '../../lib/seo';
+
+export function getStaticPaths() {
+  const reports = loadWeeklyReports();
+  return reports.map((report, i) => ({
+    params: { week: report.slug },
+    props: { report, newer: reports[i - 1] ?? null, older: reports[i + 1] ?? null },
+  }));
+}
+
+interface Props {
+  report: WeeklyReport;
+  newer: WeeklyReport | null;
+  older: WeeklyReport | null;
+}
+
+const { report, newer, older } = Astro.props;
+const catalog = loadCatalog();
+const listed = new Map(catalog.entries.map((e) => [e.id, e]));
+const toolHref = (id: string) => (listed.has(id) ? `/tools/${id}/` : null);
+const range = weekRangeLabel(report);
+const path = `/movers/${report.slug}/`;
+const top = report.risers.slice(0, 3);
+
+const summaryParts = [
+  top.length
+    ? `The fastest-growing open-source AECO repositories in week ${weekNumber(report.week)} of ${weekYear(report.week)} (${range}) were ${top
+        .map((m) => `${m.name} (+${formatNumber(m.delta)} stars)`)
+        .join(', ')}.`
+    : `No tracked repository gained GitHub stars in week ${weekNumber(report.week)} of ${weekYear(report.week)} (${range}).`,
+  report.added.length
+    ? `${report.added.length} tool${report.added.length === 1 ? ' was' : 's were'} added to Awesome AECO.`
+    : '',
+];
+const summary = summaryParts.filter(Boolean).join(' ');
+const title = `AECO Open-Source Movers: Week ${weekNumber(report.week)}, ${weekYear(report.week)} (${range}) | Awesome AECO`;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `Open-source AECO movers, week ${weekNumber(report.week)} ${weekYear(report.week)}`,
+  description: summary,
+  url: `${SITE_URL}${path}`,
+  datePublished: report.publishedAt,
+  dateModified: report.publishedAt,
+  author: { '@id': ORG_ID },
+  publisher: { '@id': ORG_ID },
+  image: `${SITE_URL}/brand/og-card.png`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={summary.slice(0, 160)}
+  canonicalPath={path}
+  jsonLd={[articleSchema]}
+  ogType="article"
+  breadcrumbs={[{ name: 'Movers', path: '/movers/' }, { name: `Week ${weekNumber(report.week)}, ${weekYear(report.week)}` }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Open-source AECO movers: week {weekNumber(report.week)}, {weekYear(report.week)}</h1>
+      <p>{summary}</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        {range}. Star changes compare the closing GitHub snapshots of {report.baselineWeek} and {report.week}
+        across {formatNumber(report.totalEntries)} listed tools.
+        <a href="/feed.xml">Subscribe via RSS</a>.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header"><h2>Fastest-growing repositories</h2></div>
+      {report.risers.length > 0 ? (
+        <ol class="mover-list">
+          {report.risers.map((m, idx) => (
+            <li class="mover-item">
+              <div class="mover-main">
+                <span class="mover-rank">#{idx + 1}</span>
+                {toolHref(m.id) ? <a href={toolHref(m.id)} style="font-weight: 700;">{m.name}</a> : <strong>{m.name}</strong>}
+                <a class="pill" href={categoryPath(m.category)}>{m.category}</a>
+              </div>
+              <div class="star-badge">+{formatNumber(m.delta)} ({formatNumber(m.stars)} ★)</div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>No tracked repository gained stars this week.</p>
+      )}
+
+      {report.added.length > 0 && (
+        <div style="margin-block-start: 2.5rem;">
+          <div class="section-header"><h2>Added to Awesome AECO</h2></div>
+          <ul class="mover-list">
+            {report.added.map((a) => (
+              <li class="mover-item">
+                <div class="mover-main">
+                  <span class="pill pill-brand">New</span>
+                  {toolHref(a.id) ? <a href={toolHref(a.id)} style="font-weight: 700;">{a.name}</a> : <strong>{a.name}</strong>}
+                  <span class="pill">{a.category}</span>
+                </div>
+                {listed.get(a.id) && (
+                  <span style="color: var(--text-muted); font-size: 0.9rem;">{listed.get(a.id)?.description}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {report.newlyArchived.length > 0 && (
+        <div style="margin-block-start: 2.5rem;">
+          <div class="section-header"><h2>Archived on GitHub this week</h2></div>
+          <ul class="mover-list">
+            {report.newlyArchived.map((a) => (
+              <li class="mover-item">
+                <div class="mover-main">
+                  <span class="pill pill-warn">Archived</span>
+                  {toolHref(a.id) ? <a href={toolHref(a.id)} style="font-weight: 700;">{a.name}</a> : <strong>{a.name}</strong>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {report.removed.length > 0 && (
+        <div style="margin-block-start: 2.5rem;">
+          <div class="section-header"><h2>Removed from the list</h2></div>
+          <ul class="mover-list">
+            {report.removed.map((r) => (
+              <li class="mover-item"><div class="mover-main"><strong>{r.name}</strong><span class="pill">{r.category}</span></div></li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <nav class="cta-row" aria-label="Other weeks" style="margin-block-start: 2.5rem;">
+        {older && <a class="btn btn-secondary btn-sm" href={`/movers/${older.slug}/`}>&larr; Week {weekNumber(older.week)}</a>}
+        <a class="btn btn-secondary btn-sm" href="/movers/">All weeks</a>
+        {newer && <a class="btn btn-secondary btn-sm" href={`/movers/${newer.slug}/`}>Week {weekNumber(newer.week)} &rarr;</a>}
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
