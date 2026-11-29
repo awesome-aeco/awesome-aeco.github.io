@@ -7,6 +7,7 @@ export interface Props {
   description: string;
   canonicalPath?: string;
   jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
 }
 
 const {
@@ -14,6 +15,7 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   jsonLd = [],
+  noindex = false,
 } = Astro.props;
 
 const siteUrl = 'https://awesome-aeco.org';
@@ -41,6 +43,7 @@ const currentPath = Astro.url.pathname;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
     <link rel="icon" type="image/png" href="/brand/icon.png" />
     <meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)" />

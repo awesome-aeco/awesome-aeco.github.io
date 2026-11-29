@@ -52,7 +52,7 @@ Check both themes and a narrow viewport (no horizontal scroll) for any styling c
 ## Status and open items (as of 2026-11-29)
 
 - Maker Blueprint re-skin and new brand assets are live (commits `9ecae72`, `782eb3d` here; `e62e410` in Awesome-AECO).
-- **`/partners/` page: deliberately not built.** `AWESOME-AECO-Design.md` (untracked, repo root) holds a Maker Blueprint draft with three sponsor tiers. The partners strategy keeps paid sponsorships and a public partners page for Phase B (audience thresholds). Before publishing it: choose one contact address (the draft mixes `awesomeaeco@gmail.com` and `sponsors@awesome-aeco.org`), use `awesome-aeco.org` not `awesome-aeco.github.io`, and get the owner's go-ahead.
+- **`/partners/` page: built, not launched.** `src/pages/partners/index.astro` is the Maker Blueprint version of the old `AWESOME-AECO-Design.md` draft (three tiers, zero pay-to-play guarantee, all contact via `sponsors@awesome-aeco.org`). It is `noindex`, excluded from the sitemap and not in the nav. Paid sponsorships wait for Phase B (audience thresholds in the partners strategy). To launch: confirm the `sponsors@` mailbox exists, add it to `navLinks` in `BaseLayout.astro`, drop `noindex` and the sitemap filter, and get the owner's go-ahead. Open AECO Digest, the job board and the annual report it mentions don't exist yet.
 - Dark-mode hard shadows use Blueprint Blue Deep (black vanished on navy); outlines are 3px on cards, buttons and panels, 2px on chips, inputs and small labels. All site colors live in `design-system/tokens.css`.
 - `public/llms.txt` states the tool count ("240+"); update it when the catalog grows substantially.
 

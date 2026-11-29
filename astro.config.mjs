@@ -7,7 +7,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => !page.endsWith('/Awesome-AECO/'),
+      filter: (page) => !page.endsWith('/Awesome-AECO/') && !page.endsWith('/partners/'),
     }),
   ],
 });

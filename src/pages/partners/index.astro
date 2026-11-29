@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// Phase B page: not linked from the nav, kept out of search and the sitemap
+// until partnerships launch (see AGENTS.md, "Status and open items").
+const contact = 'sponsors@awesome-aeco.org';
+const mailto = (subject: string) => `mailto:${contact}?subject=${encodeURIComponent(subject)}`;
+
+const tiers = [
+  {
+    tag: 'Tier 1 · Free / value exchange',
+    name: 'Community & Media Partner',
+    commercial: false,
+    points: [
+      'For standards bodies, open-source foundations, universities, conferences and newsletters.',
+      'Listed on this page with logo and backlink.',
+      'Approved to display the Awesome AECO: Partner badge.',
+      'Mutual shout-outs in Open AECO Digest and on LinkedIn.',
+    ],
+    cta: 'Apply as Community Partner',
+    subject: 'Community Partner Inquiry',
+  },
+  {
+    tag: 'Tier 2 · Monthly / quarterly',
+    name: 'Ecosystem Sponsor',
+    commercial: true,
+    points: [
+      'For open-core AEC startups, developer platforms and hiring teams.',
+      'Logo and one-liner in the Supported By section; never changes directory order.',
+      '1–2 labeled sponsor blocks a month in Open AECO Digest.',
+      'Featured open roles on the Open AECO Job Board.',
+    ],
+    cta: 'Request Media Kit',
+    subject: 'Ecosystem Sponsor Inquiry',
+  },
+  {
+    tag: 'Tier 3 · Campaign-based',
+    name: 'Flagship / Report Partner',
+    commercial: true,
+    points: [
+      'Presenting partner on the annual State of Open-Source AECO benchmark report.',
+      'One labeled 5-minute Partner Walkthrough on YouTube, plus a LinkedIn carousel.',
+      'Labeled visibility across awesome-aeco.org during the report launch.',
+    ],
+    cta: 'Ask About the Report',
+    subject: 'Flagship Report Partner Inquiry',
+  },
+];
+---
+
+<BaseLayout
+  title="Partners & Sponsors — Awesome AECO"
+  description="Community, media and sponsor partnerships around open-source AECO tooling, with a zero pay-to-play guarantee for the curated directory."
+  canonicalPath="/partners/"
+  noindex
+>
+  <header class="page-header">
+    <div class="container">
+      <span class="eyebrow">Ecosystem &amp; governance</span>
+      <h1>Partner with Awesome AECO</h1>
+      <p>
+        Community, media and commercial partnerships around open AECO tooling, without
+        compromising the neutrality of the curated list.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <article class="card guarantee" aria-labelledby="guarantee-heading">
+        <h2 id="guarantee-heading">Zero pay-to-play guarantee</h2>
+        <p>
+          No partner or sponsor can buy inclusion, higher placement or preferential wording in
+          <code>readme.md</code> or <a href="/awesome/">the directory</a>. Partnerships live on the
+          brand and ecosystem layer only, and every sponsored item is labeled.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tiers-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="tiers-heading">Partnership tiers</h2>
+      </div>
+      <div class="tier-grid">
+        {tiers.map((tier) => (
+          <article class={tier.commercial ? 'tier sponsor-card' : 'tier card-maker'}>
+            <span class:list={['tier-tag', { 'is-commercial': tier.commercial }]}>{tier.tag}</span>
+            <h3>{tier.name}</h3>
+            {tier.commercial && <span class="sponsored-label">Sponsored</span>}
+            <ul>
+              {tier.points.map((point) => <li>{point}</li>)}
+            </ul>
+            <a
+              class={tier.commercial ? 'btn btn-primary' : 'btn btn-secondary'}
+              href={mailto(tier.subject)}
+            >
+              {tier.cta}
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="allies-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="allies-heading">Community &amp; standards allies</h2>
+      </div>
+      <div class="empty-state">
+        <p>
+          No partners are listed yet. Approved community and media partners appear here with their
+          logo and a link.
+        </p>
+        <a class="card-link" href={mailto('Community Partner Inquiry')}>Become the first &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sponsors-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="sponsors-heading">Supported by</h2>
+        <span class="tag-mono">Sponsors</span>
+      </div>
+      <div class="sponsor-card">
+        <p>
+          Founding Ecosystem Sponsor slots are not open yet. Sponsors will fund hosting, benchmark
+          report production and open workflow walkthroughs.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="card-maker maintainer-cta">
+        <div>
+          <h2>Maintain a listed AECO project?</h2>
+          <p>Add the Featured badge to your README, or pitch a 5-minute technical walkthrough.</p>
+        </div>
+        <a class="btn btn-secondary" href="/brand/">Get brand badges &rarr;</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .guarantee h2,
+  .maintainer-cta h2 {
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    margin: 0;
+  }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .tier {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .tier h3 {
+    font-size: 1.2rem;
+    margin: 0;
+  }
+
+  .tier-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+
+  .tier-tag.is-commercial {
+    color: var(--ink-primary);
+  }
+
+  .sponsored-label {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    background: var(--paper-white);
+    border: var(--border-width-thin) solid var(--ink-black);
+    border-radius: var(--radius-sm);
+    padding: 0.05rem 0.45rem;
+  }
+
+  .tier ul {
+    flex-grow: 1;
+    margin: 0.5rem 0 1rem;
+    padding-inline-start: 1.2rem;
+    color: var(--ink-muted);
+  }
+
+  .tier li + li {
+    margin-block-start: 0.45rem;
+  }
+
+  .tier .btn {
+    align-self: flex-start;
+  }
+
+  .empty-state {
+    border: var(--border-width-thin) dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-6);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .empty-state p,
+  .sponsor-card p,
+  .maintainer-cta p {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .maintainer-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .maintainer-cta p {
+    margin-block-start: 0.35rem;
+  }
+</style>
