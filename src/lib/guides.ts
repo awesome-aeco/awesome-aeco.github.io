@@ -62,7 +62,7 @@ export const GUIDES: Guide[] = [
       'Check IFC models against buildingSMART IDS requirements with free, open-source tools: IfcTester, IFClite and Bonsai, plus how to check the IDS file itself.',
     answer:
       'To check an IFC model against an IDS file with open-source software, use IfcTester from the IfcOpenShell project on the command line or in Python, IFClite in a web browser, or Bonsai inside Blender. To check that the IDS file itself is valid, use the buildingSMART IDS Audit tool. All of them support IDS 1.0, which buildingSMART published as a final standard in June 2024.',
-    toolIds: ['ifcopenshell', 'ifclite', 'bonsai-formerly-blenderbim', 'ids-mcp-server', 'information-delivery-specification-ids'],
+    toolIds: ['ifcopenshell', 'ifclite', 'bonsai-formerly-blenderbim', 'ids-audit-tool', 'ids-mcp-server', 'information-delivery-specification-ids'],
     learn: ['ids', 'ifc', 'bcf'],
     updated: '2026-11-30',
   },
