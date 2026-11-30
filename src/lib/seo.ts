@@ -140,7 +140,8 @@ export function toolSummary(entry: CatalogEntry): string {
   const parts: string[] = [];
   const lic = entryLicense(entry);
   const license = lic?.label ?? null;
-  const kind = lic?.note ? 'a source-available' : 'an open-source';
+  const status = sourceStatus(entry);
+  const kind = status ? (entry.github_repo ? 'an unlicensed' : 'a closed-source') : lic?.note ? (entry.github_repo ? 'a source-available' : 'a closed-source') : 'an open-source';
   let s = `${entry.name} is ${kind} ${entry.category.replace(/\s*\([^)]*\)/, '')} tool`;
   if (gh?.language) s += ` written mainly in ${gh.language}`;
   if (license) s += `, licensed under ${license}`;
@@ -179,6 +180,28 @@ export function entryLicense(entry: CatalogEntry): EntryLicense | null {
     url: entry.license_url ?? licenseUrl(spdx),
     note: entry.license_note ?? null,
   };
+}
+
+export interface SourceStatus {
+  label: string;
+  note: string;
+}
+
+/**
+ * For entries with no known licence (catalog schema 2 only): say plainly why, instead of a dash.
+ * Returns null when a licence is known, or when the catalog is schema 1 and we cannot tell.
+ */
+export function sourceStatus(entry: CatalogEntry): SourceStatus | null {
+  if (entryLicense(entry) || entry.license === undefined) return null;
+  return entry.github_repo
+    ? {
+        label: 'No licence file',
+        note: 'The repository has no licence file, so it grants no reuse rights by default. Ask the maintainers before reusing the code.',
+      }
+    : {
+        label: 'No public source code',
+        note: 'No source repository is published for this tool. Check its own terms of use.',
+      };
 }
 
 /** SPDX licence id → its canonical spdx.org page, or null for unknown/unasserted licences. */

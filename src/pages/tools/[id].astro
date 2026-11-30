@@ -6,6 +6,7 @@ import type { CatalogEntry } from '../../lib/data';
 import { GUIDES, guidePath } from '../../lib/guides';
 import {
   entryLicense,
+  sourceStatus,
   categoryPath,
   tagPath,
   toolPath,
@@ -57,7 +58,10 @@ const alternatives = catalog.entries
 
 const titleBits = [license, gh?.language].filter(Boolean).join(', ');
 // Entries whose licence is not OSI open source (lic.note set) are not called "open-source".
-const kind = lic?.note ? 'source-available' : 'open-source';
+// Never call an entry "open-source" unless it has an OSI licence: non-OSI licences are "source-available",
+// repos without a licence file "unlicensed", and tools with no published source "closed-source".
+const status = sourceStatus(entry);
+const kind = status ? (entry.github_repo ? 'unlicensed' : 'closed-source') : lic?.note ? (entry.github_repo ? 'source-available' : 'closed-source') : 'open-source';
 const label = categoryLabel(entry.category);
 const title = fitTitle(
   `${entry.name}: ${kind} ${shortCategory} tool${titleBits ? ` (${titleBits})` : ''}`,
@@ -79,7 +83,9 @@ const updated = catalog.generated_at.slice(0, 10);
 const faq = [
   {
     q: `Is ${entry.name} free and open source?`,
-    a: lic?.note
+    a: status
+      ? `No. ${entry.name} is not published under an open-source licence. ${status.note}`
+      : lic?.note
       ? `Not fully. ${entry.name} is listed under ${lic.label}: ${lic.note} Check the licence before you use it.`
       : license
       ? `Yes. ${entry.name} is open source under the ${license} license${entry.github_url ? ` and its source code is on GitHub at ${entry.github_url}` : ''}.`

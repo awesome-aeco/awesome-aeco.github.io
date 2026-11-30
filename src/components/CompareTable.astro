@@ -3,7 +3,7 @@
 // readers compare on. Licence ids link to their SPDX page so the claim can be checked.
 import type { CatalogEntry } from '../lib/data';
 import { formatNumber } from '../lib/data';
-import { toolPath, entryLicense } from '../lib/seo';
+import { toolPath, entryLicense, sourceStatus } from '../lib/seo';
 
 interface Props {
   entries: CatalogEntry[];
@@ -30,12 +30,13 @@ const { entries, caption } = Astro.props;
       {entries.map((e) => {
         const gh = e.github;
         const lic = entryLicense(e);
+        const status = sourceStatus(e);
         return (
           <tr>
             <th scope="row"><a href={toolPath(e)}>{e.name}</a>{gh?.archived && <span class="pill pill-warn">Archived</span>}</th>
             <td>{e.description}</td>
             <td>
-              {lic ? (lic.url ? <a href={lic.url} rel="noopener noreferrer">{lic.label}</a> : lic.label) : '—'}
+              {lic ? (lic.url ? <a href={lic.url} rel="noopener noreferrer">{lic.label}</a> : lic.label) : status ? <span class="pill pill-warn" title={status.note}>{status.label}</span> : '—'}
               {lic?.note && <span class="pill pill-warn" title={lic.note}>Not OSI</span>}
             </td>
             <td>{gh?.language ?? '—'}</td>

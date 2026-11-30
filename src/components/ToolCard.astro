@@ -1,7 +1,7 @@
 ---
 import type { CatalogEntry } from '../lib/data';
 import { formatShortStars } from '../lib/data';
-import { toolPath, categoryPath, entryLicense } from '../lib/seo';
+import { toolPath, categoryPath, entryLicense, sourceStatus } from '../lib/seo';
 
 interface Props {
   entry: CatalogEntry;
@@ -14,6 +14,7 @@ const Heading = headingLevel;
 const stars = entry.github?.stars ?? -1;
 const lang = entry.github?.language ?? '';
 const licInfo = entryLicense(entry);
+const status = sourceStatus(entry);
 const lic = licInfo?.label ?? '';
 const archived = entry.github?.archived ?? false;
 ---
@@ -31,6 +32,7 @@ const archived = entry.github?.archived ?? false;
     {lang && <span class="pill">{lang}</span>}
     {lic && <span class="pill">{lic}</span>}
     {licInfo?.note && <span class="pill pill-warn" title={licInfo.note}>Not OSI open source</span>}
+    {status && <span class="pill pill-warn" title={status.note}>{status.label}</span>}
     {entry.tags.slice(0, 3).map((tag) => <span class="pill">{tag}</span>)}
     {archived && <span class="pill pill-warn">Archived</span>}
   </div>
