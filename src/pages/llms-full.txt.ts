@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { loadCatalog } from '../lib/data';
-import { SITE_URL, toolPath, categoryPath, CATEGORY_INTROS, byStars } from '../lib/seo';
+import { SITE_URL, toolPath, categoryPath, CATEGORY_INTROS, byStars, entryLicense } from '../lib/seo';
 
 export const GET: APIRoute = () => {
   const catalog = loadCatalog();
@@ -20,7 +20,7 @@ export const GET: APIRoute = () => {
       const gh = e.github;
       const facts = [
         gh?.language,
-        gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null,
+        entryLicense(e) ? `license ${entryLicense(e)!.label}${entryLicense(e)!.note ? ` (${entryLicense(e)!.note})` : ''}` : null,
         gh?.stars != null ? `${gh.stars} stars` : null,
         gh?.pushed_at ? `last commit ${gh.pushed_at.slice(0, 10)}` : null,
         gh?.archived ? 'ARCHIVED' : null,

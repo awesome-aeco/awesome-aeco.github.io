@@ -3,7 +3,7 @@
 // readers compare on. Licence ids link to their SPDX page so the claim can be checked.
 import type { CatalogEntry } from '../lib/data';
 import { formatNumber } from '../lib/data';
-import { toolPath, licenseUrl } from '../lib/seo';
+import { toolPath, entryLicense } from '../lib/seo';
 
 interface Props {
   entries: CatalogEntry[];
@@ -29,13 +29,15 @@ const { entries, caption } = Astro.props;
     <tbody>
       {entries.map((e) => {
         const gh = e.github;
-        const lic = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
-        const licHref = licenseUrl(lic);
+        const lic = entryLicense(e);
         return (
           <tr>
             <th scope="row"><a href={toolPath(e)}>{e.name}</a>{gh?.archived && <span class="pill pill-warn">Archived</span>}</th>
             <td>{e.description}</td>
-            <td>{lic ? (licHref ? <a href={licHref} rel="noopener noreferrer">{lic}</a> : lic) : '—'}</td>
+            <td>
+              {lic ? (lic.url ? <a href={lic.url} rel="noopener noreferrer">{lic.label}</a> : lic.label) : '—'}
+              {lic?.note && <span class="pill pill-warn" title={lic.note}>Not OSI</span>}
+            </td>
             <td>{gh?.language ?? '—'}</td>
             <td class="num">{gh?.stars != null ? formatNumber(gh.stars) : '—'}</td>
             <td>{gh?.pushed_at ? <time datetime={gh.pushed_at}>{gh.pushed_at.slice(0, 10)}</time> : '—'}</td>

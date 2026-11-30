@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadCatalog, loadFaqFromReadme, formatShortStars } from '../../lib/data';
-import { SITE_URL, toolPath, categoryPath, groupTags } from '../../lib/seo';
+import { SITE_URL, toolPath, categoryPath, groupTags, entryLicense } from '../../lib/seo';
 
 const catalog = loadCatalog();
 const faqItems = loadFaqFromReadme();
@@ -17,8 +17,8 @@ const languages = Array.from(
 const licenses = Array.from(
   new Set(
     catalog.entries
-      .map((e) => e.github?.license)
-      .filter((v): v is string => Boolean(v) && v !== 'NOASSERTION')
+      .map((e) => entryLicense(e)?.label)
+      .filter((v): v is string => Boolean(v))
   )
 ).sort((a, b) => a.localeCompare(b));
 
@@ -208,7 +208,7 @@ const schemas = faqSchema ? [itemListSchema, faqSchema] : [itemListSchema];
         {catalog.entries.map((entry, idx) => {
           const stars = entry.github?.stars ?? -1;
           const lang = entry.github?.language ?? '';
-          const lic = entry.github?.license ?? '';
+          const lic = entryLicense(entry)?.label ?? '';
           const pushed = entry.github?.pushed_at ?? '';
           const archived = entry.github?.archived ?? false;
           const searchBlob = [

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { entryLicense } from '../../lib/seo';
 import { loadCatalog, formatNumber } from '../../lib/data';
 import { currentMovers, loadWeeklyReports, weekNumber, weekYear, weekRangeLabel } from '../../lib/weekly';
 
@@ -80,8 +81,8 @@ const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
                   </a>
                   <span class="pill">{entry.category}</span>
                   {entry.github?.language && <span class="pill">{entry.github.language}</span>}
-                  {entry.github?.license && entry.github.license !== 'NOASSERTION' && (
-                    <span class="pill">{entry.github.license}</span>
+                  {entryLicense(entry) && (
+                    <span class="pill">{entryLicense(entry)!.label}</span>
                   )}
                 </div>
                 <div class="star-badge">{formatNumber(entry.github?.stars)} ★</div>

@@ -9,6 +9,16 @@ export interface CatalogEntry {
   website: string | null;
   github_url: string | null;
   github_repo: string | null;
+  /** Sub-folder of github_repo when the project lives inside a larger repository (catalog schema 2). */
+  github_subpath?: string | null;
+  /** Resolved licence (schema 2): curated override, else GitHub's SPDX detection. */
+  license?: string | null;
+  license_spdx?: string | null;
+  /** The project's own licence file. */
+  license_url?: string | null;
+  /** Set when the terms are not OSI open source (proprietary, non-commercial, BSL) or are mixed. */
+  license_note?: string | null;
+  license_source?: 'curated' | 'github' | null;
   tags: string[];
   is_new: boolean;
   github: {

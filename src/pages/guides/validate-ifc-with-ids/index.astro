@@ -1,0 +1,99 @@
+---
+import GuideLayout from '../../../layouts/GuideLayout.astro';
+---
+
+<GuideLayout slug="validate-ifc-with-ids">
+  <h2>Which tool for which job</h2>
+  <table>
+    <thead>
+      <tr><th>You want to…</th><th>Use</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Check models automatically, in scripts or CI</td>
+        <td>IfcTester (part of <a href="/tools/ifcopenshell/">IfcOpenShell</a>)</td>
+        <td>A Python library and command-line tool that writes reports as HTML, JSON, ODS spreadsheets or BCF issues.</td>
+      </tr>
+      <tr>
+        <td>Check a model in the browser, without installing anything</td>
+        <td><a href="/tools/ifclite/">IFClite</a></td>
+        <td>Its viewer runs IDS checks on your own device and includes an IDS editor (IDS Studio).</td>
+      </tr>
+      <tr>
+        <td>Check and then fix the model</td>
+        <td><a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a></td>
+        <td>Runs IfcTester inside Blender, so you can select failing elements and correct them in the same tool.</td>
+      </tr>
+      <tr>
+        <td>Check that an IDS file is itself valid</td>
+        <td><a href="https://github.com/buildingSMART/IDS-Audit-tool" rel="noopener noreferrer">IDS Audit tool</a> (buildingSMART)</td>
+        <td>Audits a <code>.ids</code> file against the full IDS standard before you send it to anyone.</td>
+      </tr>
+      <tr>
+        <td>Let an AI assistant write IDS files</td>
+        <td><a href="/tools/ids-mcp-server/">IDS MCP server</a></td>
+        <td>An MCP server that builds IDS files through IfcTester and checks them against the official XSD schema.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>How an IDS check works</h2>
+  <p>
+    An IDS file holds one or more specifications. Each has an <strong>applicability</strong> part (which elements it is
+    about, for example all walls) and a <strong>requirements</strong> part (what those elements must have, for example a
+    <code>FireRating</code> property). A checker opens the IFC model, finds every element the applicability selects and reports
+    which ones pass or fail the requirements. <a href="/learn/ids/">What is IDS?</a> explains the six facet types and what
+    IDS cannot check.
+  </p>
+
+  <h2>IfcTester: command line and Python</h2>
+  <p>
+    IfcTester is the IDS library of the <a href="/tools/ifcopenshell/">IfcOpenShell</a> project (LGPL-3.0). Install it with
+    <code>pip install ifctester</code>. According to its documentation, one command checks a model and prints the result:
+  </p>
+  <pre><code>python -m ifctester requirements.ids model.ifc
+python -m ifctester requirements.ids model.ifc -r Html -o report.html</code></pre>
+  <p>
+    In Python the same checks can write reports as console text, JSON, HTML, ODS spreadsheets, SQLite or
+    <a href="/learn/bcf/">BCF</a> issues that other BIM tools can open. Because it is a plain command, it fits in a
+    continuous-integration job that checks every model a team commits. The <a href="/learn/ids/">IDS explanation</a> has a
+    complete, tested Python example.
+  </p>
+
+  <h2>IFClite: in the browser</h2>
+  <p>
+    <a href="/tools/ifclite/">IFClite</a> (MPL-2.0) has an IDS package that, according to its documentation, implements IDS 1.0
+    with full facet and constraint support. Its web viewer runs checks on your own device and includes IDS Studio for writing
+    and editing IDS files. Developers can use the same package from npm (<code>@ifc-lite/ids</code>).
+  </p>
+
+  <h2>Bonsai: check and fix in Blender</h2>
+  <p>
+    <a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a> (GPL-3.0) includes IfcTester, so you can load an IDS file, run it
+    against the open model and go straight to the failing elements. This suits a model author who wants to meet the
+    requirements before delivery, rather than a reviewer who only reports on them.
+  </p>
+
+  <h2>Check the IDS file first</h2>
+  <p>
+    A badly formed IDS file gives misleading results in every checker. buildingSMART publishes the
+    <a href="https://github.com/buildingSMART/IDS-Audit-tool" rel="noopener noreferrer">IDS Audit tool</a> (MIT) to audit
+    <code>.ids</code> files, and the <a href="/tools/information-delivery-specification-ids/">IDS standard repository</a> holds
+    the XSD schema, documentation and test cases that implementers use to check their software.
+  </p>
+
+  <h2>Tips</h2>
+  <ul>
+    <li><strong>Agree on IDS 1.0.</strong> Older drafts (0.9 and earlier) differ from the final standard. Ask for files that pass the IDS Audit tool.</li>
+    <li><strong>Run the same file everywhere.</strong> The point of IDS is that the client, designer and contractor use the same file. Small differences between checkers are possible, so if results disagree, report it to the tool's project.</li>
+    <li><strong>Share results as BCF.</strong> BCF issues carry the failing elements' GlobalIds, so the model author can find them in their own software.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Is there a free IDS checker?</h3>
+  <p>Yes. IfcTester, IFClite and Bonsai are free, open-source tools that check IFC models against IDS files.</p>
+  <h3>Can I check IDS without uploading my model?</h3>
+  <p>Yes. IfcTester and Bonsai run on your own computer, and IFClite runs the check in your web browser.</p>
+  <h3>What is the difference between IDS and a model checker such as rule-based clash checks?</h3>
+  <p>IDS checks whether the requested information is present and correct (classes, properties, values). It does not check geometry, clashes or design rules. Many projects use IDS for information delivery and other tools for those checks.</p>
+</GuideLayout>

@@ -5,7 +5,7 @@ import { loadCatalog, formatNumber } from '../../lib/data';
 import type { CatalogEntry } from '../../lib/data';
 import { GUIDES, guidePath } from '../../lib/guides';
 import {
-  licenseUrl,
+  entryLicense,
   categoryPath,
   tagPath,
   toolPath,
@@ -27,8 +27,9 @@ interface Props {
 const { entry } = Astro.props;
 const catalog = loadCatalog();
 const gh = entry.github;
-const license = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
-const licenseHref = licenseUrl(license);
+const lic = entryLicense(entry);
+const license = lic?.label ?? null;
+const licenseHref = lic?.url ?? null;
 const LIST_REPO = 'https://github.com/awesome-aeco/Awesome-AECO';
 const guides = GUIDES.filter((g) => g.toolIds.includes(entry.id));
 // Provenance links: where the entry lives, its edit history, and open discussion about it.
@@ -52,7 +53,9 @@ const alternatives = catalog.entries
   .map((x) => x.e);
 
 const titleBits = [license, gh?.language].filter(Boolean).join(', ');
-const title = `${entry.name}: open-source ${shortCategory} tool${titleBits ? ` (${titleBits})` : ''} | Awesome AECO`;
+// Entries whose licence is not OSI open source (lic.note set) are not called "open-source".
+const kind = lic?.note ? 'source-available' : 'open-source';
+const title = `${entry.name}: ${kind} ${shortCategory} tool${titleBits ? ` (${titleBits})` : ''} | Awesome AECO`;
 const description =
   entry.description.length > 155 ? `${entry.description.slice(0, 152).trimEnd()}…` : entry.description;
 const summary = toolSummary(entry);
@@ -61,7 +64,9 @@ const updated = catalog.generated_at.slice(0, 10);
 const faq = [
   {
     q: `Is ${entry.name} free and open source?`,
-    a: license
+    a: lic?.note
+      ? `Not fully. ${entry.name} is listed under ${lic.label}: ${lic.note} Check the licence before you use it.`
+      : license
       ? `Yes. ${entry.name} is open source under the ${license} license${entry.github_url ? ` and its source code is on GitHub at ${entry.github_url}` : ''}.`
       : `${entry.name} is listed in Awesome AECO as an open resource${entry.github_url ? `; its source code is on GitHub at ${entry.github_url}` : ''}. Check the project for its exact license terms.`,
   },
@@ -134,7 +139,7 @@ const jsonLd = [
           <dt>Category</dt>
           <dd><a href={categoryPath(entry.category)}>{entry.category}</a></dd>
           {gh?.language && (<><dt>Language</dt><dd>{gh.language}</dd></>)}
-          {license && (<><dt>License</dt><dd>{licenseHref ? <a href={licenseHref} rel="noopener noreferrer">{license}</a> : license}</dd></>)}
+          {license && (<><dt>License</dt><dd>{licenseHref ? <a href={licenseHref} rel="noopener noreferrer">{license}</a> : license}{lic?.note && <><br /><small>{lic.note}</small></>}</dd></>)}
           {gh?.stars != null && (<><dt>GitHub stars</dt><dd>{formatNumber(gh.stars)}</dd></>)}
           {gh?.forks != null && (<><dt>Forks</dt><dd>{formatNumber(gh.forks)}</dd></>)}
           {gh?.pushed_at && (<><dt>Last commit</dt><dd><time datetime={gh.pushed_at}>{gh.pushed_at.slice(0, 10)}</time></dd></>)}

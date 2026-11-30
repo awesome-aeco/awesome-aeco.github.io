@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { entryLicense } from '../../lib/seo';
 import { loadCatalog, formatNumber, type CatalogEntry } from '../../lib/data';
 
 const catalog = loadCatalog();
@@ -147,8 +148,8 @@ const matrices: DomainMatrix[] = [
                     {entry.name}
                   </a>
                   {entry.github?.language && <span class="pill">{entry.github.language}</span>}
-                  {entry.github?.license && entry.github.license !== 'NOASSERTION' && (
-                    <span class="pill">{entry.github.license}</span>
+                  {entryLicense(entry) && (
+                    <span class="pill">{entryLicense(entry)!.label}</span>
                   )}
                 </div>
                 <div class="star-badge">

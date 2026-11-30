@@ -87,7 +87,7 @@ export function byStars(a: CatalogEntry, b: CatalogEntry): number {
 
 export function softwareSchema(entry: CatalogEntry, withContext = true): Record<string, unknown> {
   const gh = entry.github;
-  const license = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
+  const lic = entryLicense(entry);
   const sameAs = [entry.github_url, entry.website, gh?.homepage].filter(
     (v, i, arr): v is string => Boolean(v) && arr.indexOf(v) === i
   );
@@ -99,11 +99,11 @@ export function softwareSchema(entry: CatalogEntry, withContext = true): Record<
     description: entry.description,
     url: `${SITE_URL}${toolPath(entry)}`,
     applicationCategory: entry.category,
-    isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     ...(entry.github_url ? { codeRepository: entry.github_url } : {}),
     ...(gh?.language ? { programmingLanguage: gh.language } : {}),
-    ...(license ? { license: `https://spdx.org/licenses/${license}.html` } : {}),
+    ...(lic?.url ? { license: lic.url } : {}),
+    ...(lic?.note ? {} : { isAccessibleForFree: true }),
     ...(gh?.pushed_at ? { dateModified: gh.pushed_at } : {}),
     ...(entry.tags.length ? { keywords: entry.tags.join(', ') } : {}),
     ...(sameAs.length ? { sameAs } : {}),
@@ -136,8 +136,10 @@ export function itemListSchema(
 export function toolSummary(entry: CatalogEntry): string {
   const gh = entry.github;
   const parts: string[] = [];
-  const license = gh?.license && gh.license !== 'NOASSERTION' ? gh.license : null;
-  let s = `${entry.name} is an open-source ${entry.category.replace(/\s*\([^)]*\)/, '')} tool`;
+  const lic = entryLicense(entry);
+  const license = lic?.label ?? null;
+  const kind = lic?.note ? 'a source-available' : 'an open-source';
+  let s = `${entry.name} is ${kind} ${entry.category.replace(/\s*\([^)]*\)/, '')} tool`;
   if (gh?.language) s += ` written mainly in ${gh.language}`;
   if (license) s += `, licensed under ${license}`;
   parts.push(`${s}.`);
@@ -150,6 +152,31 @@ export function toolSummary(entry: CatalogEntry): string {
     );
   }
   return parts.join(' ');
+}
+
+export interface EntryLicense {
+  /** Label to show, e.g. "MIT" or "Non-commercial (UC Regents)". */
+  label: string;
+  /** SPDX id when the terms match one exactly. */
+  spdx: string | null;
+  /** Link: the project's own licence file, else the SPDX page. */
+  url: string | null;
+  /** Warning when the terms are not OSI open source or are mixed. */
+  note: string | null;
+}
+
+/** Licence for an entry: catalog schema 2 fields first, then the older github.license field. */
+export function entryLicense(entry: CatalogEntry): EntryLicense | null {
+  const ghLic = entry.github?.license && entry.github.license !== 'NOASSERTION' ? entry.github.license : null;
+  const label = entry.license ?? ghLic;
+  if (!label) return null;
+  const spdx = entry.license !== undefined ? entry.license_spdx ?? null : ghLic;
+  return {
+    label,
+    spdx,
+    url: entry.license_url ?? licenseUrl(spdx),
+    note: entry.license_note ?? null,
+  };
 }
 
 /** SPDX licence id → its canonical spdx.org page, or null for unknown/unasserted licences. */

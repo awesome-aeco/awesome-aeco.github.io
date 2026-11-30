@@ -77,6 +77,16 @@ const articleSchema = {
         </nav>
       )}
       <article class="learn-article" set:html={body} />
+      {topic.furtherReading && topic.furtherReading.length > 0 && (
+        <aside class="learn-article" aria-labelledby="further-reading">
+          <h2 id="further-reading">Further reading</h2>
+          <ul>
+            {topic.furtherReading.map((r) => (
+              <li><a href={r.url} rel="noopener noreferrer">{r.title}</a> ({r.publisher})</li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </div>
   </section>
 
