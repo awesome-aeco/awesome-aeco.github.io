@@ -27,6 +27,8 @@ const {
 const siteUrl = SITE_URL;
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
 const ogImage = `${siteUrl}/brand/og-card.png`;
+const ogImageAlt =
+  'Awesome AECO: a red drafting compass over a blueprint sheet, with the text "Curated open-source tools, libraries & standards for Architecture, Engineering, Construction & Operations."';
 
 const navLinks = [
   { href: '/awesome/', label: 'Directory' },
@@ -86,8 +88,11 @@ const allSchemas = [organizationSchema, ...(breadcrumbSchema ? [breadcrumbSchema
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
     <link rel="alternate" type="application/rss+xml" title="Awesome AECO weekly movers" href="/feed.xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
-    <link rel="icon" type="image/png" href="/brand/icon.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/brand/icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c1729" media="(prefers-color-scheme: dark)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -101,10 +106,14 @@ const allSchemas = [organizationSchema, ...(breadcrumbSchema ? [breadcrumbSchema
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     {allSchemas.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />

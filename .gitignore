@@ -13,3 +13,6 @@ ds-bundle/
 .design-sync/.cache/
 .design-sync/learnings/
 .design-sync/node_modules
+# Icons synced from Awesome-AECO brand/ by scripts/sync-data.mjs
+public/favicon.ico
+public/apple-touch-icon.png

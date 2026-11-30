@@ -19,6 +19,11 @@ const filesToSync = [
   { src: 'TRADEMARK.md', dest: ['src/synced/TRADEMARK.md'] },
   { src: 'brand/icon.svg', dest: ['public/brand/icon.svg'] },
   { src: 'brand/icon.png', dest: ['public/brand/icon.png'] },
+  { src: 'brand/icon-192.png', dest: ['public/brand/icon-192.png'] },
+  { src: 'brand/icon-maskable-512.png', dest: ['public/brand/icon-maskable-512.png'] },
+  // Browsers and crawlers request these two at the site root without reading any <link>.
+  { src: 'brand/favicon.ico', dest: ['public/favicon.ico'] },
+  { src: 'brand/apple-touch-icon.png', dest: ['public/apple-touch-icon.png'] },
   { src: 'brand/logo-light.svg', dest: ['public/brand/logo-light.svg'] },
   { src: 'brand/logo-dark.svg', dest: ['public/brand/logo-dark.svg'] },
   { src: 'brand/og-card.svg', dest: ['public/brand/og-card.svg'] },
