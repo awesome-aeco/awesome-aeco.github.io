@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadCatalog, formatNumber } from '../lib/data';
 import { currentMovers, loadWeeklyReports } from '../lib/weekly';
-import { categoryPath } from '../lib/seo';
+import { categoryPath, ORG_ID, MAINTAINER_ID } from '../lib/seo';
 
 const catalog = loadCatalog();
 
@@ -58,8 +58,8 @@ const webSiteSchema = {
       license: 'https://creativecommons.org/publicdomain/zero/1.0/',
       dateModified: catalog.generated_at,
       sameAs: 'https://github.com/awesome-aeco/Awesome-AECO',
-      author: { '@id': 'https://www.wikidata.org/wiki/Q132189472' },
-      publisher: { '@id': 'https://www.wikidata.org/wiki/Q132189472' },
+      author: { '@id': MAINTAINER_ID },
+      publisher: { '@id': ORG_ID },
     },
   ],
 };

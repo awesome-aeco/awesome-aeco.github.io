@@ -51,10 +51,11 @@ const organizationSchema = {
   '@type': 'Organization',
   '@id': ORG_ID,
   name: 'Awesome AECO',
+  alternateName: 'Awesome-AECO',
   url: `${siteUrl}/`,
   logo: `${siteUrl}/brand/icon.png`,
   description:
-    'Curated open-source tools for Architecture, Engineering, Construction and Operations (AECO).',
+    'Curated open-source tools, standards guides, sample BIM files, and MCP tooling for Architecture, Engineering, Construction and Operations (AECO).',
   founder: { '@id': MAINTAINER_ID },
   sameAs: [
     'https://github.com/awesome-aeco',
@@ -117,6 +118,7 @@ const allSchemas = [organizationSchema, ...(breadcrumbSchema ? [breadcrumbSchema
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Awesome_AECO" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />

@@ -30,9 +30,11 @@
 - [Contribution guidelines](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/contributing.md): Inclusion criteria and exact 3-line entry format.
 - [Add-entry prompt template](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/prompts/add-entry.md): Ready-made prompt for verifying a resource and opening a PR.
 
-## Brand & Governance
+## Brand, Channels & Governance
 
-- [Brand Kit](https://awesome-aeco.org/brand/): Official logos, color tokens, OpenGraph card, and embeddable badges.
+- [Brand Kit](https://awesome-aeco.org/brand/): Official logos, color tokens, OpenGraph card, social banners, and embeddable badges.
 - [Trademark & Brand Policy](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/TRADEMARK.md): Usage terms for the Awesome AECO name, logos, and badges.
-- [Repository](https://github.com/awesome-aeco/Awesome-AECO): Source list, issues, and pull requests.
+- [GitHub Organization](https://github.com/awesome-aeco) & [Repository](https://github.com/awesome-aeco/Awesome-AECO): Source list, issues, and pull requests.
+- [Newsletter (Substack)](https://awesomeaeco.substack.com): Bi-weekly *Open AECO Digest* covering new tools, weekly star movers, and openBIM workflow teardowns.
+- [LinkedIn](https://www.linkedin.com/company/awesome-aeco) · [X (@Awesome_AECO)](https://x.com/Awesome_AECO) · [Bluesky (@awesome-aeco.org)](https://bsky.app/profile/awesome-aeco.org) · [YouTube (@Awesome-AECO)](https://www.youtube.com/@Awesome-AECO): Official social and video channels.
 - [License (CC0 1.0)](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/LICENSE): Public-domain dedication for the curated list content.

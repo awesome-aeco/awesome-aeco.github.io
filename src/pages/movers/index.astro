@@ -33,7 +33,8 @@ const archivedEntries = catalog.entries.filter((e) => e.github?.archived);
         <strong>{catalog.generated_at.slice(0, 10)}</strong> across{' '}
         {formatNumber(catalog.stats.github_repos)} tracked GitHub repositories.
         {sinceLabel && <> Star gains are counted since the last weekly snapshot ({sinceLabel}).</>}{' '}
-        <a href="/feed.xml">Subscribe via RSS</a>.
+        <a href="/feed.xml">Subscribe via RSS</a> or get the bi-weekly digest via{' '}
+        <a href="https://awesomeaeco.substack.com" rel="noopener noreferrer">Substack</a>.
       </p>
     </div>
   </header>
