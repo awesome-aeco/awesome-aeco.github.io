@@ -72,6 +72,7 @@ export const SAMPLE_USED_IN_PAGES: Record<string, { label: string; path: string 
   'validate-ifc-against-ids-python': { label: 'Validate IFC with IDS', path: '/guides/validate-ifc-with-ids/' },
   'open-source-ids-checks': { label: 'Validate IFC with IDS', path: '/guides/validate-ifc-with-ids/' },
   'what-is-ifc': { label: 'What is IFC?', path: '/learn/ifc/' },
+  'convert-ifc-to-gltf': { label: 'Convert IFC to glTF', path: '/guides/convert-ifc-to-gltf/' },
   'create-read-bcf': { label: 'What is BCF?', path: '/learn/bcf/' },
 };
 

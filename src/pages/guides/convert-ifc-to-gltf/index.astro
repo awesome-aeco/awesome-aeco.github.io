@@ -1,0 +1,170 @@
+---
+import GuideLayout from '../../../layouts/GuideLayout.astro';
+import FilesUsed from '../../../components/FilesUsed.astro';
+
+const lookupScript = `import json
+import struct
+
+import ifcopenshell
+import ifcopenshell.guid
+
+model = ifcopenshell.open("AC20-FZK-Haus.ifc")
+
+with open("AC20-FZK-Haus.glb", "rb") as f:
+    data = f.read()
+json_length = struct.unpack("<I", data[12:16])[0]
+gltf = json.loads(data[20 : 20 + json_length])
+
+for node in gltf["nodes"][:3]:
+    name = node.get("name", "")  # e.g. product-a167c520-8800-48d8-a07c-aa352a699dde-body
+    if not name.startswith("product-"):
+        continue
+    uuid = name[len("product-") :].rsplit("-", 1)[0]
+    element = model.by_guid(ifcopenshell.guid.compress(uuid.replace("-", "")))
+    print(element.GlobalId, element.is_a(), element.Name)`;
+
+const lookupOutput = `0KMpiAlnb52RgQuM1CwVfd IfcSite Gelaende
+38a9vdh9bF5Qg28GWyHhlr IfcStair Wendeltreppe
+2XPyKWY018sA1ygZKgQPtU IfcWallStandardCase Wand-Int-ERDG-4`;
+---
+
+<GuideLayout slug="convert-ifc-to-gltf">
+  <h2>Which tool for which job</h2>
+  <table>
+    <thead>
+      <tr><th>You want to…</th><th>Use</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Convert files in a script, a build step or CI</td>
+        <td>IfcConvert (part of <a href="/tools/ifcopenshell/">IfcOpenShell</a>)</td>
+        <td>One command per file, runs on Windows, macOS and Linux, and can filter which IFC classes to export.</td>
+      </tr>
+      <tr>
+        <td>Convert one file now, without installing anything</td>
+        <td><a href="/tools/online-3d-viewer/">Online 3D Viewer</a></td>
+        <td>Opens IFC in the browser and exports glTF or GLB. According to its help page, files from your computer are not uploaded.</td>
+      </tr>
+      <tr>
+        <td>Convert inside your own JavaScript application</td>
+        <td><a href="/tools/ifclite/">IFClite</a></td>
+        <td>Its geometry package has an <code>exportGlb</code> function, so your app can convert without a separate tool.</td>
+      </tr>
+      <tr>
+        <td>Clean up or restyle the model before exporting</td>
+        <td><a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a> in Blender</td>
+        <td>Open the IFC with Bonsai, change materials or hide elements, then use Blender's own glTF exporter.</td>
+      </tr>
+      <tr>
+        <td>Stream a large model or a city</td>
+        <td><a href="/tools/xeokit-convert/">xeokit convert</a> or <a href="/tools/mago-3dtiler/">mago 3DTiler</a></td>
+        <td>Neither writes a single glTF file: xeokit convert writes XKT for the xeokit viewer, and mago 3DTiler writes OGC 3D Tiles.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>IfcConvert: one command</h2>
+  <p>
+    IfcConvert is the command-line converter of the <a href="/tools/ifcopenshell/">IfcOpenShell</a> project (LGPL-3.0).
+    Download it for your operating system from the
+    <a href="https://github.com/IfcOpenShell/IfcOpenShell/releases/tag/ifcconvert-0.9.0post1" rel="noopener noreferrer">IfcOpenShell releases</a>,
+    or install it with conda or Docker as described in its
+    <a href="https://docs.ifcopenshell.org/ifcconvert/installation.html" rel="noopener noreferrer">installation guide</a>.
+    The output format follows the file extension, so <code>.glb</code> gives binary glTF 2.0:
+  </p>
+  <pre><code>IfcConvert model.ifc model.glb
+IfcConvert -y -j 4 model.ifc model.glb
+IfcConvert model.ifc walls.glb --include entities IfcWall</code></pre>
+  <ul>
+    <li><code>-y</code> overwrites an existing output file, and <code>-j 4</code> uses four threads.</li>
+    <li>
+      <code>--include entities IfcWall</code> exports only walls, including subtypes such as <code>IfcWallStandardCase</code>.
+      Put <code>--include</code> and <code>--exclude</code> after the file names: they take a list of values and will
+      otherwise read the file names as class names.
+    </li>
+    <li>By default IfcConvert leaves out <code>IfcSpace</code> and <code>IfcOpeningElement</code>, so rooms and the voids cut for doors and windows are not in the file.</li>
+    <li><code>--center-model</code> moves the model near the origin, which helps with models placed far from 0,0,0.</li>
+    <li>
+      Some options do not apply to glTF: its help text says <code>--y-up</code> is for OBJ and
+      <code>--use-element-guids</code> for OBJ, DAE, STP and SVG. glTF output is already Y-up, as the glTF standard requires.
+    </li>
+  </ul>
+
+  <h2>What the glTF file keeps</h2>
+  <p>
+    IfcConvert writes one glTF node per IFC element with its tessellated geometry and surface colours. Each node is named
+    <code>product-&lt;uuid&gt;-body</code>, where the UUID is the element's IFC GlobalId in its expanded form. Property sets,
+    quantities, classifications and relationships are not written to the file. glTF is a format for showing models, not for
+    exchanging BIM data, so keep the IFC file as the source and treat the glTF as a view of it.
+  </p>
+  <p>
+    The GlobalId in the node name is enough to link the two. When a user clicks an element in a glTF viewer, you can look up
+    its properties in the IFC file. This Python script prints the first elements of a converted model:
+  </p>
+  <pre><code>{lookupScript}</code></pre>
+  <p>Output for the AC20-FZK-Haus model:</p>
+  <pre><code>{lookupOutput}</code></pre>
+
+  <h2>Try it with sample files</h2>
+  <p>
+    The files below are openly licensed and small enough for a first run. Converting them with IfcConvert 0.9.0post1 gave:
+  </p>
+  <ul>
+    <li><strong>Simple-Scene Building Architecture (IFC4 and IFC4.3):</strong> 142 KB of IFC became a 108 KB GLB with 12 elements.</li>
+    <li>
+      <strong>AC20-FZK-Haus (IFC4):</strong> 2.5 MB of IFC became a 1.2 MB GLB with 83 elements (walls, slabs, windows,
+      doors, beams, members, a stair, railings and the site). Its 7 spaces and 17 openings were left out, as described above.
+    </li>
+    <li>Every output file passed the Khronos glTF Validator with no errors or warnings.</li>
+  </ul>
+  <p style="font-size: 0.85rem;">
+    Tested with IfcConvert 0.9.0post1, IfcOpenShell-Python 0.9.0.post1 and glTF Validator 2.0.0-dev.3.10 on
+    <time datetime="2026-11-30">2026-11-30</time>.
+  </p>
+  <FilesUsed
+    ids={['bsi-simple-scene-ifc4-architecture', 'bsi-simple-scene-ifc4x3-architecture', 'kit-ac20-fzk-haus']}
+  />
+
+  <h2>Online 3D Viewer: in the browser</h2>
+  <p>
+    <a href="/tools/online-3d-viewer/">Online 3D Viewer</a> (MIT) at <a href="https://3dviewer.net/" rel="noopener noreferrer">3dviewer.net</a>
+    imports IFC and exports glTF and GLB: open the IFC file, then export the model as GLB. Its help page says
+    files from your computer are processed in the browser and not uploaded. It cannot export back to IFC, and it gives
+    fewer options than IfcConvert, so use it for single files rather than repeated conversions.
+  </p>
+
+  <h2>IFClite: inside a JavaScript application</h2>
+  <p>
+    <a href="/tools/ifclite/">IFClite</a> (MPL-2.0) is a toolkit for IFC in the browser, on a server or in a desktop app. According to its
+    <a href="https://ifclite.dev/docs/guide/exporting/" rel="noopener noreferrer">export guide</a>, the
+    <code>GeometryProcessor</code> in <code>@ifc-lite/geometry</code> has an <code>exportGlb</code> function that always
+    writes a single binary GLB. This suits a web application that converts IFC to glTF as part of its own workflow.
+  </p>
+
+  <h2>Bonsai and Blender: edit, then export</h2>
+  <p>
+    <a href="/tools/bonsai-formerly-blenderbim/">Bonsai</a> (GPL-3.0) opens IFC models in Blender. From there, Blender's
+    built-in exporter, under <em>File → Export → glTF 2.0 (.glb/.gltf)</em> according to the
+    <a href="https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html" rel="noopener noreferrer">Blender manual</a>,
+    writes the scene as glTF. This route is slower to automate than IfcConvert, but it lets you change materials, remove
+    elements or add lights and cameras before exporting, for example for a presentation or a game engine.
+  </p>
+
+  <h2>Check the result</h2>
+  <p>
+    The <a href="https://github.khronos.org/glTF-Validator/" rel="noopener noreferrer">Khronos glTF Validator</a> checks a
+    glTF or GLB file against the specification in the browser; the same validator is available as a
+    <a href="https://github.com/KhronosGroup/glTF-Validator" rel="noopener noreferrer">command-line tool and npm package</a>
+    for CI. A file that passes should open in any glTF viewer, game engine or web 3D library.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Is there a free IFC to glTF converter?</h3>
+  <p>Yes. IfcConvert, Online 3D Viewer and IFClite are free and open source, and Blender with Bonsai can export glTF too.</p>
+  <h3>Does glTF keep the IFC properties?</h3>
+  <p>Not in IfcConvert's output: it keeps geometry, colours and each element's GlobalId in the node name. Use the GlobalId to read properties from the IFC file.</p>
+  <h3>Should I export .gltf or .glb?</h3>
+  <p>GLB is a single binary file and is what IfcConvert writes. A .gltf file is JSON with separate binary and texture files; Blender can write both.</p>
+  <h3>Why is my model rotated or far from the origin?</h3>
+  <p>glTF is Y-up while IFC is Z-up, and IfcConvert handles this for GLB output. If the model is far from the origin, convert again with <code>--center-model</code>.</p>
+</GuideLayout>

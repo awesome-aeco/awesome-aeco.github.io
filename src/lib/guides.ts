@@ -66,6 +66,18 @@ export const GUIDES: Guide[] = [
     learn: ['ids', 'ifc', 'bcf'],
     updated: '2026-11-30',
   },
+  {
+    slug: 'convert-ifc-to-gltf',
+    headline: 'How to convert IFC to glTF with open-source tools',
+    title: 'Convert IFC to glTF (GLB) With Open-Source Tools',
+    description:
+      'Convert IFC models to glTF/GLB for web and game engines with IfcConvert, in the browser with Online 3D Viewer or IFClite, or in Blender with Bonsai.',
+    answer:
+      'To convert an IFC file to glTF, run IfcConvert from the IfcOpenShell project: IfcConvert model.ifc model.glb writes a binary glTF 2.0 file, Y-up, with each element named after its IFC GlobalId. To convert in a web browser without installing anything, open the IFC in Online 3D Viewer and export GLB. glTF keeps geometry and colours but not IFC properties, so keep the IFC file as the source of truth.',
+    toolIds: ['ifcopenshell', 'online-3d-viewer', 'ifclite', 'bonsai-formerly-blenderbim', 'xeokit-convert', 'mago-3dtiler'],
+    learn: ['ifc'],
+    updated: '2026-11-30',
+  },
 ];
 
 export const guidePath = (slug: string) => `/guides/${slug}/`;
