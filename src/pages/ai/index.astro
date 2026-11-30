@@ -178,10 +178,12 @@ const curlSnippet = `curl -s ${catalogUrl} | jq '.entries[] | select(.tags | ind
           <span class="pill pill-brand">Live · MCP</span>
           <h3>awesome-aeco-mcp</h3>
           <p>
-            Model Context Protocol (MCP) server wrapping <code>catalog.json</code> with tools
+            Model Context Protocol (MCP) server wrapping <code>catalog.json</code> and the
+            <a href="/samples/">sample file list</a> with tools
             (<code>search_tools</code>, <code>check_before_building</code>,
             <code>draft_submission</code>, <code>get_tool</code>, <code>list_categories</code>,
-            <code>list_tags</code>, <code>get_movers</code>), prompts
+            <code>list_tags</code>, <code>get_movers</code>, <code>find_sample_files</code>,
+            <code>get_sample_file</code>), prompts
             (<code>find-or-build-aeco-tool</code>, <code>add-after-you-build</code>), and embedded
             Agent Skill resources.
           </p>
