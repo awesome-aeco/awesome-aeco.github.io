@@ -1,0 +1,108 @@
+---
+// "Files used" box for guides and learn pages: sample files from samples.json with licence, credit,
+// pinned download and checksum. The build fails if an id is not in the manifest.
+import { loadSamples, sampleLicence, formatBytes, FORMAT_LABELS, originLabel } from '../lib/samples';
+
+interface Props {
+  ids: string[];
+  /** Optional sentence shown above the list. */
+  intro?: string;
+}
+
+const { ids, intro } = Astro.props;
+const all = loadSamples().files;
+const files = ids.map((id) => {
+  const f = all.find((s) => s.id === id);
+  if (!f) throw new Error(`FilesUsed: sample id "${id}" is not in samples.json`);
+  return f;
+});
+const verified = files.map((f) => f.verified_at).sort().at(-1);
+// One shared credit line is shown once; otherwise each file carries its own.
+const credits = Array.from(new Set(files.map((f) => f.attribution)));
+const sharedCredit = credits.length === 1 ? credits[0] : null;
+---
+
+<aside class="files-used" aria-label="Files used on this page">
+  <p class="files-used-title">Files used</p>
+  {intro && <p class="files-used-intro">{intro}</p>}
+  <ul>
+    {files.map((f) => {
+      const lic = sampleLicence(f);
+      return (
+        <li>
+          <a href={f.url_pinned} rel="noopener noreferrer" download><strong>{f.path.split('/').at(-1)}</strong></a>
+          <span class="files-used-meta">
+            {FORMAT_LABELS[f.format] ?? f.format}{f.schema && ` · ${f.schema}`} · {formatBytes(f.bytes)} ·{' '}
+            <a href={lic.url} rel="license noopener noreferrer">{lic.label}</a>{`${f.tier === 'B' ? ', use unmodified' : ''}${f.expected_result ? ` · expected: ${f.expected_result}` : ''}`}
+          </span>
+          <span class="files-used-meta">
+            From <a href={f.url_landing} rel="noopener noreferrer">{originLabel(f)}</a>.{!sharedCredit && ` ${f.attribution}`}
+          </span>
+          <span class="files-used-meta">SHA-256 <code>{f.sha256}</code></span>
+        </li>
+      );
+    })}
+  </ul>
+  {sharedCredit && <p class="files-used-foot">Credit: {sharedCredit}</p>}
+  <p class="files-used-foot">
+    Links point to a fixed version at the original source and were last checked on <time datetime={verified}>{verified}</time>.
+    More files: <a href="/samples/">free BIM sample files</a>.
+  </p>
+</aside>
+
+<style>
+  .files-used {
+    margin-block: 1.25rem 1.75rem;
+    padding: 1rem 1.1rem;
+    border: var(--line) solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .files-used-title {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .files-used-intro {
+    margin: 0 0 0.5rem;
+  }
+
+  .files-used ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .files-used li {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .files-used-meta {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-block-start: 0.15rem;
+  }
+
+  .files-used-meta code {
+    display: block;
+    max-inline-size: 100%;
+    font-size: 0.72rem;
+    word-break: break-all;
+  }
+
+  .files-used-foot {
+    margin: 0.75rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+</style>

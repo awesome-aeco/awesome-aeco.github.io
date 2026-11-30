@@ -1,5 +1,6 @@
 ---
 import GuideLayout from '../../../layouts/GuideLayout.astro';
+import FilesUsed from '../../../components/FilesUsed.astro';
 ---
 
 <GuideLayout slug="validate-ifc-with-ids">
@@ -59,6 +60,35 @@ python -m ifctester requirements.ids model.ifc -r Html -o report.html</code></pr
     continuous-integration job that checks every model a team commits. The <a href="/learn/ids/">IDS explanation</a> has a
     complete, tested Python example.
   </p>
+
+  <h2>Try it with sample files</h2>
+  <p>
+    buildingSMART publishes IDS files together with IFC models that are known to pass or fail them. Download the files below
+    and run IfcTester on each pair:
+  </p>
+  <pre><code>python -m ifctester IDS_wooden-windows.ids IDS_wooden-windows_IFC.ifc
+python -m ifctester pass-a_matching_entity_should_pass.ids pass-a_matching_entity_should_pass.ifc
+python -m ifctester fail-an_entity_not_matching_a_specified_predefined_type_will_fail.ids fail-an_entity_not_matching_a_specified_predefined_type_will_fail.ifc</code></pre>
+  <p>
+    The wooden-windows example is a Dutch window-frame requirement set checked against a real model: 3 of its 6
+    specifications pass and 3 fail. The failures show the kinds of problem IDS catches: required <code>CPset_31</code>
+    properties that are missing, property values outside the allowed list, classification references from the wrong
+    system, and frame members aggregated under the wrong kind of parent. The second pair passes (the model's wall is an <code>IfcWall</code>), and the third fails because the wall's
+    predefined type is <code>PARTITIONING</code>, not the required <code>SOLIDWALL</code>. The same files are a quick way to
+    compare checkers: every IDS 1.0 tool should give these results.
+  </p>
+  <p style="font-size: 0.85rem;">Tested with ifctester 0.9.0 (IfcOpenShell 0.9.0) on <time datetime="2026-11-30">2026-11-30</time>.</p>
+  <FilesUsed
+    ids={[
+      'ids-example-wooden-windows-ids',
+      'ids-example-wooden-windows-ifc',
+      'ids-testcase-entity-pass-ids',
+      'ids-testcase-entity-pass-ifc',
+      'ids-testcase-entity-fail-ids',
+      'ids-testcase-entity-fail-ifc',
+    ]}
+    intro="Official buildingSMART IDS files under CC BY-ND 4.0: you may download, run and share them as they are, but not publish edited copies."
+  />
 
   <h2>IFClite: in the browser</h2>
   <p>
