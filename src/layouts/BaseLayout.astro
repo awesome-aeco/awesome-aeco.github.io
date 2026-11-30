@@ -1,7 +1,9 @@
 ---
+import '../styles/fonts.css';
 import '../../design-system/tokens.css';
 import '../styles/global.css';
 import { SITE_URL, ORG_ID, MAINTAINER_ID } from '../lib/seo';
+import { ogImagePath } from '../lib/ogPages';
 
 export interface Props {
   title: string;
@@ -26,9 +28,11 @@ const {
 
 const siteUrl = SITE_URL;
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
-const ogImage = `${siteUrl}/brand/og-card.png`;
-const ogImageAlt =
-  'Awesome AECO: a red drafting compass over a blueprint sheet, with the text "Curated open-source tools, libraries & standards for Architecture, Engineering, Construction & Operations."';
+const pageOgImage = ogImagePath(canonicalPath);
+const ogImage = pageOgImage ? `${siteUrl}${pageOgImage}` : `${siteUrl}/brand/og-card.png`;
+const ogImageAlt = pageOgImage
+  ? `Awesome AECO card: ${title.replace(/ \| Awesome AECO$/, '')}`
+  :   'Awesome AECO: a red drafting compass over a blueprint sheet, with the text "Curated open-source tools, libraries & standards for Architecture, Engineering, Construction & Operations."';
 
 const navLinks = [
   { href: '/awesome/', label: 'Directory' },
@@ -95,8 +99,6 @@ const allSchemas = [organizationSchema, ...(breadcrumbSchema ? [breadcrumbSchema
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c1729" media="(prefers-color-scheme: dark)" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Awesome AECO" />

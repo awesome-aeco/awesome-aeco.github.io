@@ -204,6 +204,7 @@ const schemas = faqSchema ? [itemListSchema, faqSchema] : [itemListSchema];
         <div>Last updated: {catalog.generated_at.slice(0, 10)}</div>
       </div>
 
+      <h2 class="visually-hidden">Tools</h2>
       <div id="dir-grid" class="tool-grid">
         {catalog.entries.map((entry, idx) => {
           const stars = entry.github?.stars ?? -1;

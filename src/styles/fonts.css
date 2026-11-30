@@ -1,0 +1,14 @@
+/* Self-hosted brand fonts (Fontsource, SIL OFL), Latin subset, only the weights the site uses.
+ * Served from awesome-aeco.org with the rest of the bundle, so text renders without waiting
+ * on a third-party stylesheet. design-system/tokens.css keeps its Google Fonts @import for the
+ * claude.ai Design System artifact; astro.config.mjs strips that import from the site build. */
+@import '@fontsource/archivo/latin-500.css';
+@import '@fontsource/archivo/latin-700.css';
+@import '@fontsource/archivo/latin-800.css';
+@import '@fontsource/archivo/latin-900.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';

@@ -21,7 +21,20 @@ try {
   catalogDate = undefined;
 }
 
+// The site self-hosts its fonts (src/styles/fonts.css). design-system/tokens.css keeps a Google
+// Fonts @import for the claude.ai Design System artifact; drop it here so it does not block
+// rendering on the site (Lighthouse: ~1.8 s of render-blocking on mobile).
+const stripGoogleFontsImport = {
+  name: 'strip-google-fonts-import',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.split('?')[0].endsWith('design-system/tokens.css')) return null;
+    return code.replace(/@import url\("https:\/\/fonts\.googleapis\.com[^"]*"\);\s*/, '');
+  },
+};
+
 export default defineConfig({
+  vite: { plugins: [stripGoogleFontsImport] },
   site: 'https://awesome-aeco.org',
   output: 'static',
   trailingSlash: 'always',
