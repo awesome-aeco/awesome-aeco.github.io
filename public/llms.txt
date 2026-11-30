@@ -6,6 +6,7 @@
 
 - [Awesome AECO Directory (web)](https://awesome-aeco.org/awesome/): Searchable, filterable web directory of 240+ curated AECO tools.
 - [Structured Catalog (JSON)](https://awesome-aeco.org/data/catalog.json): Enriched JSON dataset with GitHub stars, licenses, primary languages, tags, and archived status (CC BY 4.0).
+- [Free BIM sample files](https://awesome-aeco.org/samples/): IFC (IFC2x3, IFC4, IFC4.3), IDS and BCF sample files with licence, credit line, download pinned to a fixed commit and SHA-256 checksum, checked weekly. Machine-readable: [samples.json](https://awesome-aeco.org/data/samples.json). Tier A files may be edited with credit; Tier B (CC BY-ND) files must be used unmodified.
 - [readme.md (raw Markdown)](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/readme.md): Canonical curated list in plain Markdown (CC0 1.0).
 - [Full catalog in plain text (llms-full.txt)](https://awesome-aeco.org/llms-full.txt): Every tool with description, language, license, stars, last commit, tags and links, grouped by category.
 - [Guides](https://awesome-aeco.org/guides/): Answer-first comparison guides, e.g. [open-source IFC viewers compared](https://awesome-aeco.org/guides/open-source-ifc-viewers/) , [open-source alternatives to Revit](https://awesome-aeco.org/guides/open-source-alternatives-to-revit/) and [how to validate IFC with IDS](https://awesome-aeco.org/guides/validate-ifc-with-ids/).

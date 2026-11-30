@@ -1,0 +1,304 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCatalog } from '../../lib/data';
+import { SITE_URL, ORG_ID, categoryPath, toolPath } from '../../lib/seo';
+import {
+  loadSamples,
+  sampleLicence,
+  usedInPages,
+  formatBytes,
+  originLabel,
+  DISCIPLINE_LABELS,
+  FORMAT_LABELS,
+} from '../../lib/samples';
+
+const samples = loadSamples();
+const catalog = loadCatalog();
+const files = samples.files;
+const verified = files.map((f) => f.verified_at).sort().at(-1) ?? samples.generated;
+const entryByName = new Map(catalog.entries.map((e) => [e.name, e]));
+const datasetsCategory = catalog.categories.find((c) => c.startsWith('Sample Models'));
+
+const unique = (xs: (string | null)[]) => Array.from(new Set(xs.filter((x): x is string => !!x))).sort();
+const formats = unique(files.map((f) => f.format));
+const schemas = unique(files.map((f) => f.schema));
+const disciplines = unique(files.map((f) => f.discipline));
+const ifcCount = files.filter((f) => f.format === 'ifc').length;
+const tierA = files.filter((f) => f.tier === 'A').length;
+const origins = unique(files.map((f) => originLabel(f)));
+
+const example = files.find((f) => f.id === 'bsi-simple-scene-ifc4x3-architecture') ?? files[0];
+const exampleName = example.path.split('/').at(-1) ?? 'model.ifc';
+
+const path = '/samples/';
+const title = 'Free BIM Sample Files: IFC, IDS and BCF Downloads | Awesome AECO';
+const description = `${files.length} free IFC, IDS and BCF sample files with a clear licence, pinned download link and SHA-256 checksum, checked every week. IFC2x3, IFC4 and IFC4.3.`;
+
+const dataCatalogSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DataCatalog',
+  '@id': `${SITE_URL}${path}#catalog`,
+  name: 'Awesome AECO sample files',
+  description: samples.description,
+  url: `${SITE_URL}${path}`,
+  publisher: { '@id': ORG_ID },
+  dateModified: verified,
+  distribution: {
+    '@type': 'DataDownload',
+    encodingFormat: 'application/json',
+    contentUrl: `${SITE_URL}/data/samples.json`,
+  },
+  dataset: files.map((f) => ({
+    '@type': 'Dataset',
+    name: f.name,
+    description: `${FORMAT_LABELS[f.format] ?? f.format} sample file${f.schema ? ` (${f.schema})` : ''} from ${originLabel(f)}. ${f.attribution}`,
+    url: f.url_landing,
+    license: sampleLicence(f).url,
+    creditText: f.attribution,
+    isAccessibleForFree: true,
+    distribution: {
+      '@type': 'DataDownload',
+      contentUrl: f.url_pinned,
+      encodingFormat: FORMAT_LABELS[f.format] ?? f.format,
+      contentSize: formatBytes(f.bytes),
+      sha256: f.sha256,
+    },
+  })),
+};
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${SITE_URL}${path}#page`,
+  name: 'Free BIM sample files',
+  url: `${SITE_URL}${path}`,
+  dateModified: verified,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+  publisher: { '@id': ORG_ID },
+  mainEntity: { '@id': `${SITE_URL}${path}#catalog` },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[collectionSchema, dataCatalogSchema]}
+  breadcrumbs={[{ name: 'Sample files' }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Free BIM sample files you can legally use</h1>
+      <p>
+        {files.length} sample files ({ifcCount} IFC models plus IDS and BCF test files) from {origins.length} public sources,
+        for learning, testing software and following the <a href="/guides/">guides</a>. Every file has a stated licence,
+        a download link fixed to one version at its origin, and a SHA-256 checksum. {tierA} of them may be edited; the others
+        are official buildingSMART test files that must be used unmodified.
+      </p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        Downloads last checked <time datetime={verified}>{verified}</time>. Machine-readable list:
+        <a href="/data/samples.json">samples.json</a>.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" role="search" aria-label="Filter sample files">
+        <div class="filter-row">
+          <div class="field">
+            <label for="s-format">Format</label>
+            <select id="s-format" data-filter="format">
+              <option value="">All formats</option>
+              {formats.map((f) => <option value={f}>{FORMAT_LABELS[f] ?? f}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="s-schema">Schema version</label>
+            <select id="s-schema" data-filter="schema">
+              <option value="">All versions</option>
+              {schemas.map((s) => <option value={s}>{s}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="s-discipline">Discipline</label>
+            <select id="s-discipline" data-filter="discipline">
+              <option value="">All disciplines</option>
+              {disciplines.map((d) => <option value={d}>{DISCIPLINE_LABELS[d] ?? d}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="s-tier">Can I edit it?</label>
+            <select id="s-tier" data-filter="tier">
+              <option value="">Any licence</option>
+              <option value="A">Yes, with credit</option>
+              <option value="B">No, use unmodified</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p id="s-count" role="status" style="font-size: 0.9rem; margin-block: 0 0.75rem;">Showing all {files.length} files.</p>
+
+      <div class="compare-table-wrap">
+        <table class="compare-table samples-table">
+          <caption>
+            Sample files with licence and pinned download. Credit each file with the line shown under its name.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Format</th>
+              <th scope="col">Discipline</th>
+              <th scope="col" class="num">Size</th>
+              <th scope="col">Licence</th>
+              <th scope="col">Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            {files.map((f) => {
+              const lic = sampleLicence(f);
+              const entry = f.source_entry ? entryByName.get(f.source_entry) : undefined;
+              const pages = usedInPages(f);
+              return (
+                <tr
+                  id={f.id}
+                  data-format={f.format}
+                  data-schema={f.schema ?? ''}
+                  data-discipline={f.discipline}
+                  data-tier={f.tier}
+                >
+                  <th scope="row">
+                    {f.name}
+                    {f.expected_result && (
+                      <span class={f.expected_result === 'fail' ? 'pill pill-warn' : 'pill'}>
+                        Expected: {f.expected_result}
+                      </span>
+                    )}
+                    <span class="sample-meta">
+                      From <a href={f.url_landing} rel="noopener noreferrer">{originLabel(f)}</a>
+                      {entry && <> (<a href={toolPath(entry)}>listing</a>)</>}
+                      {pages.length > 0 && <> · Used in {pages.map((p, i) => <>{i > 0 && ', '}<a href={p.path}>{p.label}</a></>)}</>}
+                    </span>
+                    <span class="sample-meta">{f.attribution}</span>
+                    {f.note && <span class="sample-meta">{f.note}</span>}
+                  </th>
+                  <td>
+                    {FORMAT_LABELS[f.format] ?? f.format}
+                    {f.schema && <><br /><code>{f.schema}</code></>}
+                  </td>
+                  <td>{DISCIPLINE_LABELS[f.discipline] ?? f.discipline}</td>
+                  <td class="num">{formatBytes(f.bytes)}</td>
+                  <td>
+                    <a href={lic.url} rel="license noopener noreferrer">{lic.label}</a>
+                    <br />
+                    <span class={f.tier === 'B' ? 'pill pill-warn' : 'pill'}>
+                      {f.tier === 'B' ? 'Use unmodified' : 'Edit with credit'}
+                    </span>
+                  </td>
+                  <td>
+                    <a href={f.url_pinned} rel="noopener noreferrer" download>Download</a>
+                    <span class="sample-meta">
+                      SHA-256 <code title={f.sha256}>{f.sha256.slice(0, 12)}…</code>
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="licences" style="margin-block-start: 2.5rem;">How the files are chosen</h2>
+      <ul>
+        <li>
+          <strong>Licence first.</strong> A file is listed only when its source states terms that allow use in tutorials
+          and commercial work. Files with no licence, academic-only terms (such as the Schependomlaan dataset) or a
+          non-commercial licence are left out, even when they are popular.
+        </li>
+        <li>
+          <strong>Two kinds of licence.</strong> <em>Edit with credit</em> files (CC BY 4.0, MIT, or KIT's free-use terms)
+          may be changed and shared if you credit the source. <em>Use unmodified</em> files are the official buildingSMART
+          IDS and BCF test cases under CC BY-ND 4.0: you may download, run and share them as they are, but not publish
+          edited copies.
+        </li>
+        <li>
+          <strong>Credit the origin, not a copy.</strong> Some models are copied into other repositories under a different
+          licence (for example, IFC models inside a software project's tests). The licence and credit shown here are always
+          the original publisher's.
+        </li>
+        <li>
+          <strong>Links that don't move.</strong> Each download points to one fixed commit at the origin, so the file
+          can't change under a tutorial. Every week an automated check downloads each file again and compares its size and
+          checksum; a mismatch opens a maintenance issue in the
+          <a href="https://github.com/awesome-aeco/Awesome-AECO/blob/main/data/samples.json" rel="noopener noreferrer">list repository</a>.
+        </li>
+      </ul>
+
+      <h2 id="verify">Download and verify a file</h2>
+      <p>
+        Check the SHA-256 checksum after downloading, especially in scripts and CI. This example fetches the IFC4.3
+        architecture model from the buildingSMART Simple-Scene set:
+      </p>
+      <pre><code>{`curl -L -o ${exampleName} '${example.url_pinned}'
+echo '${example.sha256}  ${exampleName}' | shasum -a 256 -c -`}</code></pre>
+      <p>
+        On Linux, use <code>sha256sum -c -</code> in place of <code>shasum -a 256 -c -</code>. A file stored with Git LFS
+        must be downloaded from its <code>media.githubusercontent.com</code> link, as listed above; the
+        <code>raw.githubusercontent.com</code> link of such a file returns a small text pointer instead of the model.
+      </p>
+
+      <h2 id="more">More models and datasets</h2>
+      <p>
+        For whole collections rather than single files, including city models (3DBAG, Helsinki) and machine-learning
+        datasets of IFC models and floor plans, see
+        {datasetsCategory ? <a href={categoryPath(datasetsCategory)}>Sample Models &amp; Datasets</a> : 'Sample Models & Datasets'}
+        in the directory. To suggest a sample file, <a href="https://github.com/awesome-aeco/Awesome-AECO/issues/new?template=suggest-resource.yml" rel="noopener noreferrer">open a suggestion</a>
+        with a link to its licence.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('select[data-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('.samples-table tbody tr'));
+  const count = document.getElementById('s-count');
+
+  function apply(): void {
+    let shown = 0;
+    for (const row of rows) {
+      const match = selects.every((s) => !s.value || row.dataset[s.dataset.filter as string] === s.value);
+      row.hidden = !match;
+      if (match) shown += 1;
+    }
+    if (count) {
+      count.textContent = shown === rows.length ? `Showing all ${rows.length} files.` : `Showing ${shown} of ${rows.length} files.`;
+    }
+  }
+
+  for (const s of selects) s.addEventListener('change', apply);
+</script>
+
+<style>
+  .samples-table tbody th {
+    min-inline-size: 16rem;
+  }
+
+  .samples-table td:nth-child(2) {
+    min-inline-size: 0;
+  }
+
+  .samples-table .pill {
+    margin-inline-start: 0;
+    margin-block-start: 0.25rem;
+  }
+
+  .sample-meta {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-block-start: 0.25rem;
+  }
+</style>

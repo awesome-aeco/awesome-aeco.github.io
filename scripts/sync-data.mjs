@@ -15,6 +15,7 @@ const remoteBase =
 const filesToSync = [
   { src: 'data/catalog.json', dest: ['src/synced/catalog.json', 'public/data/catalog.json'] },
   { src: 'data/movers.md', dest: ['src/synced/movers.md'] },
+  { src: 'data/samples.json', dest: ['src/synced/samples.json', 'public/data/samples.json'] },
   { src: 'readme.md', dest: ['src/synced/readme.md'] },
   { src: 'TRADEMARK.md', dest: ['src/synced/TRADEMARK.md'] },
   { src: 'brand/icon.svg', dest: ['public/brand/icon.svg'] },

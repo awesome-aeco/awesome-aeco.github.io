@@ -49,6 +49,8 @@ export const CATEGORY_INTROS: Record<string, string> = {
     'Open-source project-management, scheduling, document-control and collaboration tools for construction projects.',
   'Cost Estimation & Quantity Takeoff':
     'Open-source cost estimation, bill of quantities (BOQ) and quantity takeoff tools for construction projects.',
+  'Sample Models & Datasets':
+    'Openly licensed IFC sample models, openBIM test files, 3D city models and machine-learning datasets for learning, software testing and research.',
 };
 
 export interface TagGroup {
