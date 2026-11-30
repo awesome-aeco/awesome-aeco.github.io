@@ -1,11 +1,11 @@
 // Post-build SEO checks on dist/. Run after `npm run build`: `npm run check:seo`.
 //
 // Fails the build on:
-//   - an indexable page with a missing or duplicate <title> or meta description
+//   - an indexable page with a missing or duplicate <title> or meta description, or a <title> over 70 characters
 //   - a canonical that is not https://awesome-aeco.org/... or does not match the page's own path
 //   - a sitemap <loc> that is not https, has no page in dist/, or points at a noindex page
 //   - an <img> with no alt attribute (use alt="" for decorative images)
-// Warns (does not fail) when a tool id that is live on awesome-aeco.org is missing from this
+// Warns (does not fail) on meta descriptions outside 70-160 characters, and when a tool id that is live on awesome-aeco.org is missing from this
 // build: its /tools/<id>/ URL will 404 for anyone who linked to it. Add a redirect page if the
 // tool was renamed or moved.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -27,7 +27,7 @@ function walk(dir) {
 }
 
 const decode = (s) =>
-  s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 function pagePath(file) {
   const rel = relative(DIST, file).split(sep).join('/');
@@ -59,7 +59,11 @@ for (const file of walk(DIST)) {
   const canonList = [...head.matchAll(/<link\s+rel="canonical"\s+href="([^"]*)"/gi)].map((m) => m[1]);
 
   if (titleList.length !== 1 || !titleList[0]) errors.push(`${path}: expected one non-empty <title>, found ${titleList.length}`);
+  if (titleList[0] && titleList[0].length > 70)
+    errors.push(`${path}: <title> is ${titleList[0].length} characters (max 70, Bing flags longer titles): ${titleList[0]}`);
   if (descList.length !== 1 || !descList[0]) errors.push(`${path}: expected one non-empty meta description, found ${descList.length}`);
+  if (descList[0] && (descList[0].length < 70 || descList[0].length > 160))
+    warnings.push(`${path}: meta description is ${descList[0].length} characters (aim for 70-160)`);
   if (canonList.length !== 1) {
     errors.push(`${path}: expected one canonical link, found ${canonList.length}`);
   } else if (canonList[0] !== `${SITE}${path}`) {

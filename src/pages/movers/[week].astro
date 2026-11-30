@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
 import { loadWeeklyReports, weekRangeLabel, weekNumber, weekYear } from '../../lib/weekly';
 import type { WeeklyReport } from '../../lib/weekly';
-import { SITE_URL, ORG_ID, categoryPath } from '../../lib/seo';
+import { SITE_URL, ORG_ID, categoryPath, fitTitle } from '../../lib/seo';
 
 export function getStaticPaths() {
   const reports = loadWeeklyReports();
@@ -38,7 +38,10 @@ const summaryParts = [
     : '',
 ];
 const summary = summaryParts.filter(Boolean).join(' ');
-const title = `AECO Open-Source Movers: Week ${weekNumber(report.week)}, ${weekYear(report.week)} (${range}) | Awesome AECO`;
+const title = fitTitle(
+  `AECO Open-Source Movers: Week ${weekNumber(report.week)}, ${weekYear(report.week)} (${range})`,
+  `AECO Open-Source Movers: Week ${weekNumber(report.week)}, ${weekYear(report.week)}`
+);
 
 const articleSchema = {
   '@context': 'https://schema.org',

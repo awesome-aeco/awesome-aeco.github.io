@@ -2,7 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import CompareTable from '../components/CompareTable.astro';
 import { loadCatalog } from '../lib/data';
-import { SITE_URL, ORG_ID, MAINTAINER_ID } from '../lib/seo';
+import { SITE_URL, ORG_ID, MAINTAINER_ID, fitTitle } from '../lib/seo';
 import { GUIDES, guidePath } from '../lib/guides';
 import { LEARN_TOPICS, learnPath } from '../lib/learn';
 import { addHeadingIds } from '../lib/toc';
@@ -45,7 +45,7 @@ const articleSchema = {
 ---
 
 <BaseLayout
-  title={`${guide.title} | Awesome AECO`}
+  title={fitTitle(guide.title)}
   description={guide.description}
   canonicalPath={path}
   jsonLd={[articleSchema]}

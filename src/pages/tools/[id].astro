@@ -13,6 +13,9 @@ import {
   toolSummary,
   byStars,
   slugify,
+  fitTitle,
+  fitDescription,
+  categoryLabel,
 } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -55,9 +58,21 @@ const alternatives = catalog.entries
 const titleBits = [license, gh?.language].filter(Boolean).join(', ');
 // Entries whose licence is not OSI open source (lic.note set) are not called "open-source".
 const kind = lic?.note ? 'source-available' : 'open-source';
-const title = `${entry.name}: ${kind} ${shortCategory} tool${titleBits ? ` (${titleBits})` : ''} | Awesome AECO`;
-const description =
-  entry.description.length > 155 ? `${entry.description.slice(0, 152).trimEnd()}…` : entry.description;
+const label = categoryLabel(entry.category);
+const title = fitTitle(
+  `${entry.name}: ${kind} ${shortCategory} tool${titleBits ? ` (${titleBits})` : ''}`,
+  `${entry.name}: ${kind} ${label} tool${titleBits ? ` (${titleBits})` : ''}`,
+  `${entry.name}: ${kind} ${label} tool`,
+  `${entry.name}, ${kind} ${label}`,
+  entry.name
+);
+// Short catalog descriptions get the key facts appended so the snippet is useful (70-160 chars).
+const facts = [`${kind[0].toUpperCase()}${kind.slice(1)} ${label} tool`, license && `${license} license`, gh?.language && `written in ${gh.language}`]
+  .filter(Boolean)
+  .join(', ');
+const description = fitDescription(
+  entry.description.length < 110 ? `${entry.description} ${facts}.` : entry.description
+);
 const summary = toolSummary(entry);
 const updated = catalog.generated_at.slice(0, 10);
 

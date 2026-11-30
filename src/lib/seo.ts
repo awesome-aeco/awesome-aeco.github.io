@@ -201,3 +201,55 @@ export function collectionPageSchema(name: string, path: string, dateModified: s
     publisher: { '@id': ORG_ID },
   };
 }
+
+// ---------- Title and description length (Bing flags titles over 70 characters) ----------
+export const TITLE_SUFFIX = ' | Awesome AECO';
+export const MAX_TITLE = 70;
+export const MAX_DESCRIPTION = 160;
+
+/** Short category labels for titles, e.g. "Cost Estimation & Quantity Takeoff" -> "cost estimation". */
+export const CATEGORY_LABELS: Record<string, string> = {
+  'BIM (Building Information Modeling)': 'BIM',
+  'CAD (Computer-Aided Design)': 'CAD',
+  'Revit Plugins & Extensions': 'Revit plugin',
+  'Simulation & Analysis': 'simulation',
+  'Energy & Sustainability': 'energy',
+  'Parametric & Computational Design': 'parametric design',
+  'IoT & Smart Buildings': 'smart building',
+  'Facility & Asset Management': 'facility management',
+  'Generative Design': 'generative design',
+  'Construction Automation & Robotics': 'construction robotics',
+  'AI & Automation for AECO': 'AECO AI',
+  'Digital Twins': 'digital twin',
+  'GIS & Mapping': 'GIS',
+  'Project Management': 'project management',
+  'Cost Estimation & Quantity Takeoff': 'cost estimation',
+};
+export const categoryLabel = (category: string) =>
+  CATEGORY_LABELS[category] ?? category.replace(/\s*\([^)]*\)/, '');
+
+/**
+ * Returns the first candidate that fits in MAX_TITLE with the site suffix. If none fits, tries
+ * the last candidate without parentheses, then without its subtitle after a colon, then
+ * truncates it at a word boundary.
+ */
+export function fitTitle(...candidates: string[]): string {
+  const fits = (t: string) => (t + TITLE_SUFFIX).length <= MAX_TITLE;
+  for (const c of candidates) if (fits(c)) return c + TITLE_SUFFIX;
+  const last = candidates[candidates.length - 1];
+  const noParens = last.replace(/\s*\([^)]*\)/g, '').trim();
+  if (fits(noParens)) return noParens + TITLE_SUFFIX;
+  const beforeColon = noParens.split(/:\s/)[0].trim();
+  if (fits(beforeColon)) return beforeColon + TITLE_SUFFIX;
+  const room = MAX_TITLE - TITLE_SUFFIX.length - 1;
+  const cut = beforeColon.slice(0, room);
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 20 ? cut.lastIndexOf(' ') : room).trimEnd()}…${TITLE_SUFFIX}`;
+}
+
+/** Trims a description to MAX_DESCRIPTION at a word boundary. */
+export function fitDescription(text: string): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= MAX_DESCRIPTION) return clean;
+  const cut = clean.slice(0, MAX_DESCRIPTION - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '')}…`;
+}

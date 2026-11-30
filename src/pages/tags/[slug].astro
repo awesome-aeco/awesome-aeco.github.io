@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import CompareTable from '../../components/CompareTable.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
-import { groupTags, itemListSchema, byStars, collectionPageSchema } from '../../lib/seo';
+import { groupTags, itemListSchema, byStars, collectionPageSchema, fitTitle, fitDescription } from '../../lib/seo';
 import type { TagGroup } from '../../lib/seo';
 import { learnTopicForTag, learnPath } from '../../lib/learn';
 
@@ -26,8 +26,8 @@ const top = sorted.filter((e) => e.github?.stars != null).slice(0, 3);
 const summary = `Awesome AECO lists ${sorted.length} open-source ${group.label} tool${sorted.length === 1 ? '' : 's'} across ${categories.length} categor${categories.length === 1 ? 'y' : 'ies'} (${categories.join(', ')}).${
   top.length ? ` The most-starred are ${top.map((e) => `${e.name} (${formatNumber(e.github?.stars)} stars)`).join(', ')}.` : ''
 }`;
-const title = `Open-Source ${group.label} Tools for AECO (${year}) | Awesome AECO`;
-const description = summary.slice(0, 160);
+const title = fitTitle(`Open-Source ${group.label} Tools for AECO (${year})`, `Open-Source ${group.label} Tools (${year})`);
+const description = fitDescription(summary);
 // Thin pages (one tool) stay crawlable through links but are kept out of the index.
 const noindex = sorted.length < 2;
 const learnTopic = learnTopicForTag(group.slug);

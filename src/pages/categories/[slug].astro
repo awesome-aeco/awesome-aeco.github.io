@@ -12,6 +12,9 @@ import {
   byStars,
   slugify,
   collectionPageSchema,
+  fitTitle,
+  fitDescription,
+  categoryLabel,
 } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -50,8 +53,12 @@ const relatedTags = Array.from(tagCounts.entries())
   .slice(0, 10)
   .map(([t]) => t);
 
-const title = `Best Open-Source ${shortCategory} Tools (${year}) | Awesome AECO`;
-const description = `${entries.length} curated open-source ${shortCategory} tools, ranked by GitHub stars with language, license and maintenance status. ${intro}`.slice(0, 160);
+const title = fitTitle(
+  `Best Open-Source ${shortCategory} Tools (${year})`,
+  `Open-Source ${shortCategory} Tools (${year})`,
+  `Best Open-Source ${categoryLabel(category).replace(/\b\w/g, (c) => c.toUpperCase())} Tools (${year})`
+);
+const description = fitDescription(`${entries.length} curated open-source ${shortCategory} tools, ranked by GitHub stars with language, license and maintenance status. ${intro}`);
 ---
 
 <BaseLayout
