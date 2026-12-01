@@ -1,0 +1,305 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL, ORG_ID } from '../../lib/seo';
+
+const manifestoPoints = [
+  {
+    title: 'Reuse before you rebuild.',
+    body: 'Every week, AECO teams burn engineering hours — and now millions of AI tokens — rewriting IFC parsers, schedule readers, quantity takeoff scripts, and file converters that already exist in open source. Checking what the community has already built should be the default first step.',
+  },
+  {
+    title: 'Software for the built environment should outlive any single vendor.',
+    body: 'Bridges, hospitals, and cities endure for decades. Open formats and open-source tools protect owners, engineers, and contractors from format lock-in, forced migrations, and disappearing licenses.',
+  },
+  {
+    title: 'Good tools deserve visibility, regardless of marketing budget.',
+    body: 'A solo freelancer’s browser-based schedule viewer, a site engineer’s takeoff CLI, or a university lab’s IFC benchmark should stand on equal footing with institutional platforms. Discovery should follow utility, not ad spend.',
+  },
+  {
+    title: 'Crowdsourcing beats isolated brilliance.',
+    body: 'No single company or committee can track every discipline across architecture, structural engineering, MEP, GIS, scheduling, cost, and operations. A shared, CC0-licensed index maintained by the community stays broader, faster, and more honest than any private directory.',
+  },
+  {
+    title: 'Listen to the gaps, not just the releases.',
+    body: 'A living ecosystem needs a listening device. What practitioners and coding agents search for — and cannot find — is just as important as what already exists. Missing tools should become a visible public roadmap for what to build next.',
+  },
+  {
+    title: 'Build for humans and AI agents from the same source of truth.',
+    body: 'Modern AECO work happens in browsers, terminals, CAD/BIM environments, and AI coding sessions. One verified, machine-readable catalog (readme.md, catalog.json, llms.txt, MCP, and Agent Skills) keeps everyone working from live facts instead of stale training data.',
+  },
+  {
+    title: 'Facts over hype, zero pay-to-play.',
+    body: 'We describe what a tool actually does, state its real license clearly, flag archived projects honestly, and never sell listings or rankings. Trust is the only moat that matters.',
+  },
+  {
+    title: 'Open access is global.',
+    body: 'Construction is local — shaped by regional codes, languages, and cost standards. Supporting open-source initiatives worldwide lowers the barrier for small studios, independent specialists, and emerging markets priced out of enterprise seat licenses.',
+  },
+];
+
+const pillars = [
+  {
+    title: 'Save Time, Money & Tokens',
+    body: 'Reduce duplicated R&D and wasted LLM token spend by making existing AECO libraries discoverable via the web directory, MCP, and Agent Skills before writing code from scratch.',
+  },
+  {
+    title: 'Enable Open Source in AECO',
+    body: 'Lower the friction of adopting open standards (IFC, IDS, BCF, CityGML, OpenCDE, XER/MPXJ) with curated tools, pinned sample files, and task-first guides.',
+  },
+  {
+    title: 'Collective Mind & Listening Device',
+    body: 'Track what practitioners and developers build, adopt, and cannot find — turning weekly activity, archived-repo alerts, and unmet searches into a shared public signal.',
+  },
+  {
+    title: 'Power of Crowdsourcing',
+    body: 'Combine scattered scripts, plugins, and research repositories into one CC0-1.0 public commons where every 1-minute submission compounds value for the whole industry.',
+  },
+  {
+    title: 'Spotlight Independents & Grassroots Builders',
+    body: 'Give solo developers, freelancers, and small practices immediate distribution across web, newsletter, social channels, and AI coding agents.',
+  },
+  {
+    title: 'Radical Neutrality & License Clarity',
+    body: 'Keep descriptions factual, flag non-commercial or source-available terms explicitly, and keep sponsorships strictly separate from editorial listings.',
+  },
+];
+
+const webPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'The Awesome AECO Manifesto',
+  url: `${SITE_URL}/manifesto/`,
+  description:
+    'Mission, vision, 8-point manifesto, strategic pillars, and public commitments of Awesome AECO.',
+  publisher: { '@id': ORG_ID },
+};
+---
+
+<BaseLayout
+  title="Manifesto, Mission & Vision — Awesome AECO"
+  description="The Awesome AECO manifesto, mission, vision, strategic pillars, and public commitments for open-source Architecture, Engineering, Construction, and Operations."
+  canonicalPath="/manifesto/"
+  breadcrumbs={[{ name: 'About', path: '/about/' }, { name: 'Manifesto' }]}
+  jsonLd={[webPageSchema]}
+>
+  <header class="page-header">
+    <div class="container">
+      <div class="hero-eyebrow">Public Principles &amp; Strategy</div>
+      <h1>The Awesome AECO Manifesto</h1>
+      <p>
+        Buildings last 50 to 100 years. The open-source tools, standards, and shared knowledge behind
+        them should be easy to find, verify, and reuse — for both practitioners and AI coding agents.
+      </p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="mission-vision-heading">
+    <div class="container">
+      <h2 id="mission-vision-heading" class="section-heading">Mission, Vision &amp; Purpose</h2>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Mission</h3>
+          <p>
+            Make open-source tools, open standards, and open test data for Architecture,
+            Engineering, Construction, and Operations easy to find, verify, and reuse — for both
+            practitioners and AI coding agents.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Vision</h3>
+          <p>
+            An AECO industry where buildings and infrastructure are designed, built, and operated on
+            open, interoperable foundations — where engineers and developers compound each other’s
+            work instead of rebuilding the same primitives behind closed walls.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Purpose</h3>
+          <p>
+            Operate as a neutral, crowd-maintained public commons: a shared index, listening device,
+            and visibility launchpad for independent builders, freelancers, researchers, and
+            open-source maintainers across the built environment.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tinted" aria-labelledby="manifesto-heading">
+    <div class="container">
+      <h2 id="manifesto-heading" class="section-heading">Eight Principles</h2>
+      <ol class="manifesto-list">
+        {manifestoPoints.map((point, idx) => (
+          <li class="card manifesto-item">
+            <span class="manifesto-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{point.title}</h3>
+              <p>{point.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pillars-heading">
+    <div class="container">
+      <h2 id="pillars-heading" class="section-heading">Strategic Pillars</h2>
+      <ul class="pillars-grid">
+        {pillars.map((pillar) => (
+          <li class="card">
+            <h3>{pillar.title}</h3>
+            <p>{pillar.body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-tinted" aria-labelledby="goals-heading">
+    <div class="container">
+      <h2 id="goals-heading" class="section-heading">Public Goals &amp; Commitments</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>What We Are Building Toward</h3>
+          <ul class="plain-list">
+            <li>
+              <strong>Default pre-build check:</strong> Make <a href="/awesome/">the directory</a>{' '}
+              and <a href="/ai/">awesome-aeco-mcp</a> a standard first step before building new AECO
+              parsers, viewers, or bridges.
+            </li>
+            <li>
+              <strong>Independent builder visibility:</strong> Spotlight solo developers,
+              freelancers, and grassroots open-source tools across the directory, newsletter, and
+              social channels.
+            </li>
+            <li>
+              <strong>Listening &amp; demand signal:</strong> Turn unmet searches and{' '}
+              <a href="/wanted/">wanted-tool reports</a> into a visible public backlog of what AECO
+              practitioners need built next.
+            </li>
+            <li>
+              <strong>Verified health &amp; license clarity:</strong> Keep links checked, flag
+              archived repositories weekly, and document real licenses clearly.
+            </li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>What We Will Never Do</h3>
+          <ul class="plain-list">
+            <li>
+              <strong>Never sell listings, rankings, or editorial placement.</strong> Zero
+              pay-to-play is permanent.
+            </li>
+            <li>
+              <strong>Never paywall the curated list.</strong> <code>readme.md</code> remains
+              CC0-1.0 public domain.
+            </li>
+            <li>
+              <strong>Never hide non-OSI or non-commercial license terms</strong> behind vague
+              “free” labels.
+            </li>
+            <li>
+              <strong>Never run unsolicited spam bots</strong> on third-party maintainer
+              repositories.
+            </li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="manifesto-cta">
+        <a class="btn btn-primary" href="/awesome/">Browse the Directory &rarr;</a>
+        <a
+          class="btn btn-secondary"
+          href="https://github.com/awesome-aeco/Awesome-AECO/issues/new?template=suggest-resource.yml"
+          rel="noopener noreferrer"
+        >
+          Submit a Tool (1 min)
+        </a>
+        <a class="btn btn-secondary" href="/wanted/">View Ecosystem Gaps</a>
+        <a class="btn btn-secondary" href="/about/">About &amp; Governance</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-heading {
+    margin-block-end: 1.5rem;
+  }
+
+  .section-tinted {
+    background: var(--surface-subtle);
+    border-block: var(--line-thin) solid var(--divider);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .manifesto-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .manifesto-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .manifesto-num {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.9rem;
+    background: var(--maker-yellow);
+    color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    border-radius: 4px;
+    padding: 0.2rem 0.45rem;
+    line-height: 1.2;
+  }
+
+  .manifesto-item h3,
+  .pillars-grid h3 {
+    font-size: 1.08rem;
+    margin-block-end: 0.5rem;
+  }
+
+  .manifesto-item p,
+  .pillars-grid p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .pillars-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .plain-list {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.2rem;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .manifesto-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-block-start: 2rem;
+  }
+</style>

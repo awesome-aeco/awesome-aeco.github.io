@@ -45,8 +45,10 @@ export const CATEGORY_INTROS: Record<string, string> = {
     'Open-source platforms and frameworks for building and infrastructure digital twins that link models with live operational data.',
   'GIS & Mapping':
     'Open-source GIS, 3D city modeling (CityGML, CityJSON), point-cloud and mapping tools used for site analysis and infrastructure.',
+  'Project Management & Scheduling':
+    'Open-source project management, scheduling (Primavera P6, MS Project, Gantt, CPM), CDE, document control and collaboration tools for construction projects.',
   'Project Management':
-    'Open-source project-management, scheduling, document-control and collaboration tools for construction projects.',
+    'Open-source project management, scheduling, document control and collaboration tools for construction projects.',
   'Cost Estimation & Quantity Takeoff':
     'Open-source cost estimation, bill of quantities (BOQ) and quantity takeoff tools for construction projects.',
   'Sample Models & Datasets':

@@ -78,6 +78,14 @@ export function ogCards(): Map<string, OgCard> {
     });
   }
 
+  cards.set('/manifesto/', {
+    eyebrow: 'Manifesto & Strategy',
+    title: 'The Awesome AECO Manifesto',
+    subtitle:
+      'Reuse before rebuilding, zero pay-to-play, open formats for the built environment, and equal visibility for independent builders.',
+    chips: ['CC0-1.0 Commons', 'Zero Pay-to-Play', 'Human & AI-Native'],
+  });
+
   cache = cards;
   return cards;
 }

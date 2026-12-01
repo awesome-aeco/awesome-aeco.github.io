@@ -4,31 +4,59 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="About & Governance — Awesome AECO"
-  description="Mission, editorial independence, licensing split, and contribution guidelines for Awesome AECO."
+  description="Mission, vision, manifesto, editorial independence, licensing split, and contribution guidelines for Awesome AECO."
   canonicalPath="/about/"
 >
   <header class="page-header">
     <div class="container">
       <h1>About Awesome AECO</h1>
       <p>
-        Awesome AECO is a community-curated, open-source directory and ecosystem hub for
-        Architecture, Engineering, Construction, and Operations.
+        Awesome AECO is a vendor-neutral, community-maintained open-source directory, collective
+        mind, and MCP knowledge base for Architecture, Engineering, Construction, and Operations.
       </p>
     </div>
   </header>
 
   <section class="section">
     <div class="container">
-      <div class="grid-2" style="margin-block-end: 2rem;">
+      <div class="card mission-banner">
+        <h2>Mission &amp; Vision</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Mission</h3>
+            <p>
+              Make open-source tools, open standards, and open test data for AECO easy to find,
+              verify, and reuse — saving engineering effort and AI tokens while giving independent
+              builders and grassroots initiatives equal visibility.
+            </p>
+          </div>
+          <div>
+            <h3>Vision</h3>
+            <p>
+              An AECO industry built on open, interoperable foundations that outlive any single
+              vendor — where specialists, developers, and coding agents compound each other’s work
+              through crowdsourcing and shared demand signals.
+            </p>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <a class="card-link" href="/manifesto/">Read the 8-Point Manifesto &amp; Public Goals &rarr;</a>
+          <a class="card-link" href="/wanted/">Explore Ecosystem Gaps &rarr;</a>
+        </div>
+      </div>
+
+      <div class="grid-2 section-gap">
         <article class="card">
           <h2>Editorial Independence</h2>
           <p>
             Listings are never sold. Every project in <a href="/awesome/">the directory</a> is
             reviewed against public inclusion criteria: real utility for the built environment,
-            working public links, and active or historically meaningful open-source code.
+            working public links, clear licensing, and active or historically meaningful open-source
+            code.
           </p>
           <p>
-            Strict CI linting and automated link checking keep the list accurate and machine-parseable.
+            Strict CI linting, automated link checking, and weekly archive detection keep the list
+            accurate and machine-parseable.
           </p>
         </article>
 
@@ -57,16 +85,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </article>
       </div>
 
-      <div id="contribute" class="grid-2">
+      <div id="contribute" class="grid-2 section-gap">
         <article class="card">
           <h2>How to Contribute</h2>
           <p>
-            Open one pull request per resource on{' '}
+            Submit any public AECO tool, dataset, or standard via the{' '}
+            <a
+              href="https://github.com/awesome-aeco/Awesome-AECO/issues/new?template=suggest-resource.yml"
+              rel="noopener noreferrer"
+            >
+              1-minute Issue Form
+            </a>{' '}
+            (no Git required) or open a pull request on{' '}
             <a href="https://github.com/awesome-aeco/Awesome-AECO" rel="noopener noreferrer">
               awesome-aeco/Awesome-AECO
             </a>{' '}
-            following the 3-line entry format in <code>contributing.md</code>. Every merged PR
-            automatically triggers a rebuild of this site.
+            following <code>contributing.md</code>. Every merged PR automatically rebuilds this site
+            and indexes the tool in <code>catalog.json</code> and <code>awesome-aeco-mcp</code>.
           </p>
           <a
             class="card-link"
@@ -78,60 +113,105 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </article>
 
         <article class="card">
-          <h2>Maintainer</h2>
+          <h2>Maintainer &amp; Press Citation</h2>
           <p>
             Created and maintained by{' '}
             <a href="https://osamata.com/" rel="noopener noreferrer">Osama Ata</a> alongside
             contributors from the open-source AECO and openBIM communities.
           </p>
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <p>
+            <strong>Citing Awesome AECO:</strong> Use the official logos, badges, and description
+            from the <a href="/brand/">Brand Kit</a> and <a href="/manifesto/">Manifesto</a>.
+          </p>
+          <div class="link-row">
             <a class="card-link" href="https://osamata.com/" rel="noopener noreferrer">
               osamata.com &rarr;
             </a>
             <a class="card-link" href="https://github.com/osama-ata" rel="noopener noreferrer">
               GitHub (@osama-ata) &rarr;
             </a>
+            <a class="card-link" href="/brand/">Brand Kit &rarr;</a>
           </div>
         </article>
       </div>
 
-      <div id="channels" class="card" style="margin-block-start: 2rem;">
+      <div id="channels" class="card">
         <h2>Official Channels &amp; Newsletter</h2>
         <p>
-          Follow Awesome AECO for weekly open-source movers, newly curated BIM/CAD/GIS tools,
-          open-standards guides, and technical walkthroughs.
+          Follow Awesome AECO for weekly open-source movers, indie builder spotlights, newly curated
+          BIM/CAD/GIS/PM tools, open-standards guides, and technical walkthroughs.
         </p>
-        <div class="grid-2" style="margin-block-start: 1rem;">
-          <div>
-            <p style="margin-block: 0.35rem;">
+        <div class="grid-2 channels-grid">
+          <ul class="channel-list">
+            <li>
               <strong><a href="https://awesomeaeco.substack.com" rel="me noopener noreferrer">Substack Newsletter</a></strong>
               — <em>Open AECO Digest</em>: bi-weekly top new tools, star movers, and workflow teardowns.
-            </p>
-            <p style="margin-block: 0.35rem;">
+            </li>
+            <li>
               <strong><a href="https://www.linkedin.com/company/awesome-aeco" rel="me noopener noreferrer">LinkedIn</a></strong>
               — Open-source alternatives, visual comparisons, and ecosystem updates for BIM/VDC leads.
-            </p>
-            <p style="margin-block: 0.35rem;">
+            </li>
+            <li>
               <strong><a href="https://www.youtube.com/@Awesome-AECO" rel="me noopener noreferrer">YouTube (@Awesome-AECO)</a></strong>
               — Short technical walkthroughs for IFC, IDS, BCF, Python, and AI/MCP workflows.
-            </p>
-          </div>
-          <div>
-            <p style="margin-block: 0.35rem;">
+            </li>
+          </ul>
+          <ul class="channel-list">
+            <li>
               <strong><a href="https://x.com/Awesome_AECO" rel="me noopener noreferrer">X (@Awesome_AECO)</a></strong>
               — New repo releases, code snippets, and open-source AECO developer threads.
-            </p>
-            <p style="margin-block: 0.35rem;">
+            </li>
+            <li>
               <strong><a href="https://bsky.app/profile/awesome-aeco.org" rel="me noopener noreferrer">Bluesky (@awesome-aeco.org)</a></strong>
               — Verified custom-domain feed for openBIM, computational design, and AI builders.
-            </p>
-            <p style="margin-block: 0.35rem;">
+            </li>
+            <li>
               <strong><a href="https://github.com/awesome-aeco" rel="me noopener noreferrer">GitHub Organization</a></strong>
               — Source list, website, MCP server, and <a href="/feed.xml">weekly movers RSS feed</a>.
-            </p>
-          </div>
+            </li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .mission-banner {
+    margin-block-end: 2rem;
+  }
+
+  .mission-banner h3 {
+    font-size: 1.05rem;
+    margin-block-end: 0.4rem;
+  }
+
+  .banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-block-start: 1rem;
+  }
+
+  .section-gap {
+    margin-block-end: 2rem;
+  }
+
+  .link-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .channels-grid {
+    margin-block-start: 1rem;
+  }
+
+  .channel-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+</style>
