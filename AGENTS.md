@@ -2,15 +2,16 @@
 
 Guidance for AI coding agents (Claude Code, Codex, Copilot, Cursor, Gemini, etc.) working on the **Awesome AECO website**, served at <https://awesome-aeco.org/>.
 
-## The three repositories
+## The four repositories
 
 | Repo | Role |
 | --- | --- |
-| [`awesome-aeco/Awesome-AECO`](https://github.com/awesome-aeco/Awesome-AECO) | Single source of truth: `readme.md` (the list), `data/catalog.json`, `data/movers.md`, `brand/`, `badges/`, `TRADEMARK.md`. Has its own `AGENTS.md` (no-AI-attribution rule there) |
+| [`awesome-aeco/Awesome-AECO`](https://github.com/awesome-aeco/Awesome-AECO) | Single source of truth: `readme.md` (the list), `data/catalog.json`, `data/profiles/`, `data/movers.md`, `brand/`, `badges/`, `TRADEMARK.md`. Has its own `AGENTS.md` (no-AI-attribution rule there) |
 | **this repo** | Astro static site: brand hub, searchable directory, movers, AI/data docs, brand kit |
 | [`awesome-aeco/awesome-aeco-mcp`](https://github.com/awesome-aeco/awesome-aeco-mcp) | MCP server at `https://mcp.awesome-aeco.org/mcp`; reads this site's `/data/catalog.json` |
+| [`awesome-aeco/aeco-tool-schema`](https://github.com/awesome-aeco/aeco-tool-schema) | Open JSON Schema (Draft 2020-12), JSON-LD `@context`, and controlled vocabularies for structured tool profiles (`entry.profile` in `catalog.json` v3 and `.aeco-tool.json` manifests) |
 
-Locally the three are expected as siblings under one folder (`../Awesome-AECO`, `../awesome-aeco-mcp`).
+Locally the four are expected as siblings under one folder (`../Awesome-AECO`, `../awesome-aeco-mcp`, `../aeco-tool-schema`).
 
 ## How the site is built
 

@@ -5,6 +5,8 @@ Official website and interactive directory for **Awesome AECO** — the open-sou
 - **Brand & Ecosystem Hub:** `https://awesome-aeco.github.io/`
 - **Interactive Directory:** `https://awesome-aeco.github.io/awesome/`
 - **Curated List Source:** [`awesome-aeco/Awesome-AECO`](https://github.com/awesome-aeco/Awesome-AECO)
+- **Tool Profile Schema:** [`awesome-aeco/aeco-tool-schema`](https://github.com/awesome-aeco/aeco-tool-schema)
+- **MCP Server:** [`awesome-aeco/awesome-aeco-mcp`](https://github.com/awesome-aeco/awesome-aeco-mcp)
 
 ## How data sync works
 
