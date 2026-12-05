@@ -11,7 +11,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <div class="container">
       <h1>Privacy Policy</h1>
       <p>
-        Last updated: November 26, 2026. Applies to <code>awesome-aeco.org</code>,
+        Last updated: December 5, 2026. Applies to <code>awesome-aeco.org</code>,
         <code>catalog.json</code>, and the hosted <code>awesome-aeco-mcp</code> server at
         <code>https://mcp.awesome-aeco.org/mcp</code>.
       </p>
@@ -43,17 +43,61 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </article>
 
       <article class="card" style="margin-block-end: 1.5rem;">
-        <h2>3. Infrastructure Logs</h2>
+        <h2>3. Infrastructure Logs and Retention</h2>
         <p>
           Our static site is hosted on GitHub Pages and the remote MCP endpoint is hosted on
-          Cloudflare Workers. Both infrastructure providers may process standard transient network
-          metadata (such as IP address, HTTP status codes, and latency metrics) for security,
-          DDoS protection, and operational observability under their respective privacy policies.
+          Cloudflare Workers. Both providers may process standard network metadata (such as IP
+          address, HTTP method and path, status codes, and latency) for security, DDoS protection,
+          and operations, under their own privacy policies.
+        </p>
+        <p>
+          Cloudflare Workers Logs and traces are enabled for the MCP endpoint so we can diagnose
+          errors and performance. They record request metadata and timing. Our code does not write
+          tool arguments, prompts, or tool results to those logs, and we do not export them to any
+          other service. Cloudflare keeps them for its standard observability retention period
+          and then deletes them. We do not use them for analytics, profiling, or advertising.
+        </p>
+      </article>
+
+      <article class="card" style="margin-block-end: 1.5rem;">
+        <h2>4. What You Send Us</h2>
+        <p>
+          The only input is what your AI client passes to a tool, such as a search phrase, a
+          category name, or a repository URL for <code>draft_submission</code>. Do not include
+          personal or confidential information in tool arguments. All tools are read-only: they
+          never change data on our side or on any third-party service.
+        </p>
+        <p>
+          We do not sell or share this data, and the service is not directed at children. The
+          endpoint needs no sign-in, so we hold no account data and cannot link requests to a person.
+        </p>
+      </article>
+
+      <article class="card" style="margin-block-end: 1.5rem;">
+        <h2>5. Running the Server Locally</h2>
+        <p>
+          If you run <code>awesome-aeco-mcp</code> yourself (for example
+          <code>npx -y awesome-aeco-mcp</code>), it runs on your machine and talks to your AI client
+          over stdio. Its only network request is a fetch of the public
+          <code>catalog.json</code> and <code>samples.json</code> from <code>awesome-aeco.org</code>,
+          sent with a User-Agent header that names the server and its version. Nothing else leaves
+          your machine.
+        </p>
+      </article>
+
+      <article class="card" style="margin-block-end: 1.5rem;">
+        <h2>6. Changes to This Policy</h2>
+        <p>
+          We update this page when the service changes and revise the date at the top. Earlier
+          versions are in the
+          <a href="https://github.com/awesome-aeco/awesome-aeco.github.io" rel="noopener noreferrer">
+            site repository history
+          </a>.
         </p>
       </article>
 
       <article class="card">
-        <h2>4. Contact &amp; Support</h2>
+        <h2>7. Contact &amp; Support</h2>
         <p>
           Questions or privacy requests can be opened via
           <a href="https://github.com/awesome-aeco/awesome-aeco-mcp/issues" rel="noopener noreferrer">
