@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCatalog, formatNumber } from '../../lib/data';
+import { collectionPageSchema, byStars } from '../../lib/seo';
+
+const catalog = loadCatalog();
+const active = catalog.entries.filter((e) => !e.github?.archived);
+
+const alternatives = [
+  {
+    slug: 'primavera-p6',
+    commercial: 'Oracle Primavera P6',
+    subtitle: 'Open-source .xer parsers, DCMA 14-point checks, CPM engines, and MCP schedule tools.',
+    count: active.filter(
+      (e) =>
+        e.category.startsWith('Project Management') &&
+        /\b(p6|xer|primavera|schedule|cpm|gantt)\b/i.test(`${e.name} ${e.description}`)
+    ).length,
+    tradeoff: 'Replaces .xer parsing, schedule audits, and CPM/EVM analysis; lacks enterprise multi-user EPPM database governance.',
+  },
+  {
+    slug: 'navisworks',
+    commercial: 'Autodesk Navisworks',
+    subtitle: 'Open-source IFC/3D viewers, clash detection, model federation, and BCF coordination.',
+    count: active.filter((e) =>
+      /\b(viewer|clash|federat|bcf|coordination|navis)\b/i.test(`${e.name} ${e.description}`)
+    ).length,
+    tradeoff: 'Covers browser/desktop IFC viewing, BCF tracking, and clash checks; lacks proprietary NWD/NWC native format support.',
+  },
+  {
+    slug: 'costx',
+    commercial: 'iTWO CostX',
+    subtitle: 'Open-source IFC quantity takeoff, steel/material BoQ extraction, and 5D cost estimation.',
+    count: active.filter((e) => e.category.startsWith('Cost Estimation')).length,
+    tradeoff: 'Automates IFC element QTO and Excel/BoQ exports; requires custom templates for regional cost databases.',
+  },
+  {
+    slug: 'revit',
+    commercial: 'Autodesk Revit',
+    subtitle: 'Open-source BIM authoring (Bonsai/IfcOpenShell), CAD/BIM libraries, and ISO 19650 validators.',
+    count: active.filter(
+      (e) =>
+        e.category.startsWith('BIM') &&
+        /\b(bonsai|ifcopenshell|freecad|author|model|ifc)\b/i.test(`${e.name} ${e.description}`)
+    ).length,
+    tradeoff: 'Zero-license native IFC authoring and IDS validation; smaller commercial family/content ecosystem.',
+  },
+];
+
+const totalTools = formatNumber(catalog.tool_count);
+const schema = collectionPageSchema({
+  name: 'Open-Source Alternatives to Commercial AECO Software',
+  description: `Side-by-side open-source alternatives to Primavera P6, Navisworks, CostX, and Revit from ${totalTools} curated AECO tools.`,
+  path: '/alternatives/',
+  count: alternatives.length,
+});
+---
+
+<BaseLayout
+  title="Open-Source Alternatives to Commercial AECO Software — Awesome AECO"
+  description={`Compare open-source alternatives to Primavera P6, Navisworks, CostX, and Revit from ${totalTools} curated tools in Awesome AECO.`}
+  canonicalPath="/alternatives/"
+  schema={schema}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Open-Source Alternatives to Commercial AECO Software</h1>
+      <p>
+        Objective side-by-side comparisons mapping commercial AECO tools to maintained open-source
+        and free counterparts in <code>catalog.json</code>, with realistic trade-offs and license clarity.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2" style="gap: 1.5rem;">
+        {alternatives.map((item) => (
+          <article class="card">
+            <h2 style="margin-top: 0;">
+              <a href={`/alternatives/${item.slug}/`}>Open-Source Alternatives to {item.commercial}</a>
+            </h2>
+            <p>{item.subtitle}</p>
+            <p style="font-size: 0.92rem; color: var(--color-text-muted, #4A4A4A);">
+              <strong>Trade-off:</strong> {item.tradeoff}
+            </p>
+            <p style="margin-bottom: 0;">
+              <a href={`/alternatives/${item.slug}/`}>
+                Browse {item.count} matching tools →
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

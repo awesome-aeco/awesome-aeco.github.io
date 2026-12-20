@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import { loadCatalog, formatNumber } from '../../lib/data';
+import type { CatalogEntry } from '../../lib/data';
+import {
+  itemListSchema,
+  byStars,
+  collectionPageSchema,
+  fitTitle,
+  fitDescription,
+} from '../../lib/seo';
+
+export function getStaticPaths() {
+  const SPECS: Array<{
+    slug: string;
+    commercial: string;
+    intro: string;
+    parityNote: string;
+    match: (e: CatalogEntry) => boolean;
+  }> = [
+    {
+      slug: 'primavera-p6',
+      commercial: 'Oracle Primavera P6',
+      intro:
+        'Open-source and free tools for reading Primavera P6 .xer schedules, running critical path and DCMA 14-point checks, earned value analysis, and connecting AI agents to schedule data.',
+      parityNote:
+        'Strong parity for .xer parsing, schedule QA, and programmatic CPM/EVM; lacks multi-project enterprise EPPM database administration.',
+      match: (e) =>
+        e.category.startsWith('Project Management') &&
+        /\b(p6|xer|primavera|schedule|cpm|gantt)\b/i.test(`${e.name} ${e.description}`),
+    },
+    {
+      slug: 'navisworks',
+      commercial: 'Autodesk Navisworks',
+      intro:
+        'Open-source browser and desktop IFC viewers, model federation tools, clash-detection libraries, and BCF issue-coordination workflows.',
+      parityNote:
+        'Strong parity for openBIM IFC viewing, geometry inspection, and BCF coordination; does not natively read proprietary .nwd/.nwc files.',
+      match: (e) =>
+        /\b(viewer|clash|federat|bcf|coordination|navis)\b/i.test(`${e.name} ${e.description}`),
+    },
+    {
+      slug: 'costx',
+      commercial: 'iTWO CostX',
+      intro:
+        'Open-source quantity takeoff (QTO), IFC-to-Excel extraction, BoQ mapping, and cost-estimation tools for pre-construction and commercial teams.',
+      parityNote:
+        'Covers automated IFC element takeoff and spreadsheet export; regional cost libraries and 2D PDF takeoff UIs vary by tool.',
+      match: (e) => e.category.startsWith('Cost Estimation'),
+    },
+    {
+      slug: 'revit',
+      commercial: 'Autodesk Revit',
+      intro:
+        'Open-source BIM authoring environments (such as Bonsai / IfcOpenShell and FreeCAD BIM), native IFC modeling tools, and ISO 19650 / IDS validation suites.',
+      parityNote:
+        'Zero-license native IFC authoring and standards validation; smaller commercial family libraries and local drafting/sheet-set ecosystems.',
+      match: (e) =>
+        e.category.startsWith('BIM') &&
+        /\b(bonsai|ifcopenshell|freecad|author|model|ifc)\b/i.test(`${e.name} ${e.description}`),
+    },
+  ];
+  const catalog = loadCatalog();
+  const active = catalog.entries.filter((e) => !e.github?.archived);
+  return SPECS.map((spec) => ({
+    params: { slug: spec.slug },
+    props: {
+      spec: {
+        slug: spec.slug,
+        commercial: spec.commercial,
+        intro: spec.intro,
+        parityNote: spec.parityNote,
+      },
+      entries: active.filter(spec.match).sort(byStars),
+    },
+  }));
+}
+
+interface Props {
+  spec: {
+    slug: string;
+    commercial: string;
+    intro: string;
+    parityNote: string;
+  };
+  entries: CatalogEntry[];
+}
+
+const { spec, entries } = Astro.props;
+const catalog = loadCatalog();
+const year = catalog.generated_at.slice(0, 4);
+const pagePath = `/alternatives/${spec.slug}/`;
+const title = fitTitle(
+  `Open-Source Alternatives to ${spec.commercial} (${year})`,
+  `${spec.commercial} Open-Source Alternatives (${year})`,
+  `${spec.commercial} Alternatives`
+);
+const description = fitDescription(
+  `${entries.length} open-source and free alternatives to ${spec.commercial} in Awesome AECO, ranked by GitHub stars and license clarity.`
+);
+const schema = [
+  collectionPageSchema({ name: title, description, path: pagePath, count: entries.length }),
+  itemListSchema(title, pagePath, entries),
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath={pagePath} schema={schema}>
+  <header class="page-header">
+    <div class="container">
+      <p style="margin-bottom: 0.5rem;">
+        <a href="/alternatives/">← All Commercial Alternatives</a>
+      </p>
+      <h1>Open-Source Alternatives to {spec.commercial}</h1>
+      <p>{spec.intro}</p>
+      <p style="margin-top: 0.75rem; font-size: 0.95rem;">
+        <strong>Realistic trade-off:</strong> {spec.parityNote}
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <p style="margin-bottom: 1rem;">
+        Showing <strong>{formatNumber(entries.length)}</strong> active tools from{' '}
+        <a href="/awesome/">Awesome AECO</a>, sorted by GitHub stars.
+      </p>
+      <CompareTable entries={entries.slice(0, 12)} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2" style="gap: 1.25rem;">
+        {entries.map((entry) => (
+          <ToolCard entry={entry} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
