@@ -34,14 +34,45 @@ const ogImageAlt = pageOgImage
   ? `Awesome AECO card: ${title.replace(/ \| Awesome AECO$/, '')}`
   :   'Awesome AECO: a red drafting compass over a blueprint sheet, with the text "Curated open-source tools, libraries & standards for Architecture, Engineering, Construction & Operations."';
 
-const navLinks = [
-  { href: '/awesome/', label: 'Directory' },
-  { href: '/wanted/', label: 'Wanted' },
-  { href: '/movers/', label: 'Movers' },
-  { href: '/learn/', label: 'Learn' },
-  { href: '/ai/', label: 'AI & Data' },
-  { href: '/brand/', label: 'Brand' },
-  { href: '/about/', label: 'About' },
+interface NavChild {
+  href: string;
+  label: string;
+  desc: string;
+}
+
+interface NavGroup {
+  label: string;
+  items: NavChild[];
+}
+
+const navGroups: NavGroup[] = [
+  {
+    label: 'Research',
+    items: [
+      { href: '/papers/', label: 'Papers with Code', desc: 'AECO research linked to repos & datasets' },
+      { href: '/benchmarks/', label: 'Benchmarks', desc: 'Schema-aware AECO task leaderboards' },
+      { href: '/datasets/', label: 'Open Datasets', desc: 'CC-BY / MIT / CC0 AECO corpora' },
+      { href: '/samples/', label: 'Sample Files', desc: 'Pinned IFC, IDS & BCF test fixtures' },
+    ],
+  },
+  {
+    label: 'Explore',
+    items: [
+      { href: '/movers/', label: 'Movers', desc: 'Fastest-growing AECO repos' },
+      { href: '/wanted/', label: 'Wanted', desc: 'Ecosystem gaps & open requests' },
+      { href: '/categories/', label: 'Categories', desc: 'All 17 AECO tool categories' },
+      { href: '/guides/', label: 'Guides', desc: 'Workflow comparisons & tutorials' },
+    ],
+  },
+  {
+    label: 'Build',
+    items: [
+      { href: '/learn/', label: 'Learn', desc: 'Hands-on OpenBIM & IFC lessons' },
+      { href: '/ai/', label: 'AI & Data', desc: 'MCP server, catalog.json & llms.txt' },
+      { href: '/brand/', label: 'Brand', desc: 'Logos, badges & usage rules' },
+      { href: '/about/', label: 'About', desc: 'Mission, licensing & governance' },
+    ],
+  },
 ];
 
 const currentPath = Astro.url.pathname;
@@ -139,14 +170,37 @@ const allSchemas = [organizationSchema, ...(breadcrumbSchema ? [breadcrumbSchema
         </a>
 
         <nav class="site-nav" aria-label="Primary">
-          {navLinks.map((link) => (
-            <a
-              href={link.href}
-              aria-current={currentPath === link.href ? 'page' : undefined}
-            >
-              {link.label}
-            </a>
-          ))}
+          <a
+            href="/awesome/"
+            aria-current={currentPath === '/awesome/' ? 'page' : undefined}
+          >
+            Directory
+          </a>
+          <a
+            href="/papers/"
+            aria-current={currentPath.startsWith('/papers/') ? 'page' : undefined}
+          >
+            Papers
+          </a>
+          {navGroups.map((group) => {
+            const isGroupActive = group.items.some((item) => currentPath.startsWith(item.href));
+            return (
+              <details class="nav-dropdown">
+                <summary class={isGroupActive ? 'is-active' : undefined}>{group.label}</summary>
+                <div class="nav-menu">
+                  {group.items.map((item) => (
+                    <a
+                      href={item.href}
+                      aria-current={currentPath.startsWith(item.href) ? 'page' : undefined}
+                    >
+                      <span class="nav-menu-title">{item.label}</span>
+                      <span class="nav-menu-desc">{item.desc}</span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+            );
+          })}
           <a
             href="https://github.com/awesome-aeco/Awesome-AECO"
             rel="noopener noreferrer"
@@ -154,6 +208,18 @@ const allSchemas = [organizationSchema, ...(breadcrumbSchema ? [breadcrumbSchema
             GitHub
           </a>
         </nav>
+        <script is:inline>
+          {`document.addEventListener('click', (e) => {
+            document.querySelectorAll('.nav-dropdown[open]').forEach((d) => {
+              if (!d.contains(e.target)) d.removeAttribute('open');
+            });
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              document.querySelectorAll('.nav-dropdown[open]').forEach((d) => d.removeAttribute('open'));
+            }
+          });`}
+        </script>
       </div>
     </header>
 

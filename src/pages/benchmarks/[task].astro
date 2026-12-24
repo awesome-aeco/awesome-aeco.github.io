@@ -18,7 +18,7 @@ const title = fitTitle(`${task.name} Leaderboard | Awesome AECO`, `${task.name} 
 const description = fitDescription(task.definition);
 ---
 
-<BaseLayout title={title} description={description} path={`/benchmarks/${task.task_id}/`}>
+<BaseLayout title={title} description={description} canonicalPath={`/benchmarks/${task.task_id}/`}>
   <header class="section" style="padding-block-end: 1.5rem;">
     <div class="container">
       <p class="eyebrow"><a href="/benchmarks/">AECO Benchmarks</a></p>

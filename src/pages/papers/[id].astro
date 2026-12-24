@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadPapers, loadBenchmarks, loadDatasets } from '../../lib/papers';
 import type { PaperRecord } from '../../lib/papers';
 import { formatNumber } from '../../lib/data';
-import { fitTitle, fitDescription, toolPath } from '../../lib/seo';
+import { loadSamples } from '../../lib/samples';
+import { SITE_URL, ORG_ID, fitTitle, fitDescription, toolPath } from '../../lib/seo';
 
 export function getStaticPaths() {
   const { papers } = loadPapers();
@@ -15,27 +16,105 @@ interface Props {
 }
 
 const { paper } = Astro.props;
+const allPapers = loadPapers().papers;
 const benchmarksFeed = loadBenchmarks();
 const datasetsFeed = loadDatasets();
+const samplesFeed = loadSamples();
+
 const taskNames = new Map(benchmarksFeed.tasks.map((t) => [t.task_id, t.name]));
 const datasetsById = new Map(datasetsFeed.datasets.map((d) => [d.dataset_id, d]));
 
+const linkedDatasets = paper.dataset_ids
+  .map((did) => datasetsById.get(did))
+  .filter((d): d is NonNullable<typeof d> => !!d);
+
+const sampleIds = new Set(linkedDatasets.flatMap((d) => d.sample_ids ?? []));
+const linkedSamples = samplesFeed.files.filter((s) => sampleIds.has(s.id));
+
+const relatedPapers = allPapers
+  .filter((p) => p.paper_id !== paper.paper_id)
+  .map((p) => ({
+    paper: p,
+    overlap:
+      p.task_ids.filter((t) => paper.task_ids.includes(t)).length * 2 +
+      p.method_ids.filter((m) => paper.method_ids.includes(m)).length,
+  }))
+  .filter((x) => x.overlap > 0)
+  .sort((a, b) => b.overlap - a.overlap || (b.paper.year ?? 0) - (a.paper.year ?? 0))
+  .slice(0, 4)
+  .map((x) => x.paper);
+
+const citeKey = paper.paper_id.replace(/[^a-z0-9]/gi, '_');
+const authorLine = paper.authors.length > 0 ? paper.authors.map((a) => a.name).join(' and ') : 'Authors';
+const bibtex = [
+  `@article{${citeKey},`,
+  `  title = {${paper.title}},`,
+  `  author = {${authorLine}},`,
+  paper.venue ? `  journal = {${paper.venue}},` : null,
+  paper.year ? `  year = {${paper.year}},` : null,
+  paper.doi ? `  doi = {${paper.doi}},` : null,
+  paper.arxiv_id ? `  eprint = {${paper.arxiv_id}},` : null,
+  paper.arxiv_id ? `  archivePrefix = {arXiv},` : null,
+  `}`,
+]
+  .filter(Boolean)
+  .join('\n');
+
+const canonicalPath = `/papers/${paper.paper_id}/`;
 const title = fitTitle(`${paper.title} | AECO Papers with Code`, `${paper.paper_id} | Awesome AECO`);
 const description = fitDescription(paper.summary_1s);
+
+const scholarlySchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  '@id': `${SITE_URL}${canonicalPath}#article`,
+  headline: paper.title,
+  name: paper.title,
+  description: paper.summary_1s,
+  url: `${SITE_URL}${canonicalPath}`,
+  ...(paper.pub_date ? { datePublished: paper.pub_date } : {}),
+  ...(paper.doi ? { sameAs: `https://doi.org/${paper.doi}` } : {}),
+  ...(paper.authors.length > 0
+    ? { author: paper.authors.map((a) => ({ '@type': 'Person', name: a.name })) }
+    : {}),
+  publisher: { '@id': ORG_ID },
+};
+
+const LIST_REPO = 'https://github.com/awesome-aeco/Awesome-AECO';
+const editPaperUrl = `${LIST_REPO}/edit/main/data/papers/papers.json`;
+const submitEvalUrl = `${LIST_REPO}/issues/new?title=${encodeURIComponent(`Benchmark result: ${paper.paper_id}`)}`;
+const bibId = `bib-${citeKey}`;
 ---
 
-<BaseLayout title={title} description={description} path={`/papers/${paper.paper_id}/`}>
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={[scholarlySchema]}
+  breadcrumbs={[{ name: 'Papers', path: '/papers/' }, { name: paper.paper_id }]}
+>
   <header class="section" style="padding-block-end: 1.5rem;">
     <div class="container">
-      <p class="eyebrow"><a href="/papers/">Papers with Code</a></p>
+      <p class="eyebrow">AECO Paper with Code</p>
       <h1>{paper.title}</h1>
       <p style="max-width: 72ch;">{paper.summary_1s}</p>
+      <div class="pill-row" style="margin-block: 0.75rem;">
+        {paper.venue && <span class="pill">{paper.venue}{paper.year ? ` · ${paper.year}` : ''}</span>}
+        {paper.oa_status && paper.oa_status !== 'unknown' && <span class="pill">OA: {paper.oa_status}</span>}
+        {paper.method_ids.map((m) => <span class="pill">{m}</span>)}
+      </div>
       <div class="cta-row" style="margin-block-start: 1rem;">
         {paper.doi && (
           <a class="btn btn-sm" href={`https://doi.org/${paper.doi}`} rel="noopener noreferrer">DOI: {paper.doi}</a>
         )}
         {paper.arxiv_id && (
           <a class="btn btn-secondary btn-sm" href={`https://arxiv.org/abs/${paper.arxiv_id}`} rel="noopener noreferrer">arXiv:{paper.arxiv_id}</a>
+        )}
+        {paper.implementations[0] && (
+          <a class="btn btn-secondary btn-sm" href={paper.implementations[0].repo_url} rel="noopener noreferrer">
+            Official Code{paper.implementations[0].stars != null ? ` (${formatNumber(paper.implementations[0].stars)}★)` : ''}
+          </a>
         )}
       </div>
     </div>
@@ -44,7 +123,7 @@ const description = fitDescription(paper.summary_1s);
   <section class="section" style="padding-block-start: 0;">
     <div class="container grid-2">
       <div class="card">
-        <h2 style="margin-block-start: 0;">Metadata</h2>
+        <h2 style="margin-block-start: 0;">Metadata &amp; Provenance</h2>
         <dl class="fact-list">
           {paper.venue && (<><dt>Venue</dt><dd>{paper.venue}</dd></>)}
           {paper.pub_date && (<><dt>Published</dt><dd>{paper.pub_date}</dd></>)}
@@ -69,7 +148,7 @@ const description = fitDescription(paper.summary_1s);
 
         {paper.task_ids.length > 0 && (
           <>
-            <h3>Tasks</h3>
+            <h3>Benchmark Tasks</h3>
             <div class="pill-row">
               {paper.task_ids.map((tid) => (
                 <a class="pill" href={`/benchmarks/${tid}/`}>{taskNames.get(tid) ?? tid}</a>
@@ -77,17 +156,23 @@ const description = fitDescription(paper.summary_1s);
             </div>
           </>
         )}
+
+        <p class="cta-row" style="margin-block-start: 1rem; margin-block-end: 0;">
+          <a class="btn btn-secondary btn-sm" href={editPaperUrl} rel="noopener noreferrer">Edit paper entry</a>
+          <a class="btn btn-secondary btn-sm" href={submitEvalUrl} rel="noopener noreferrer">Submit benchmark result</a>
+        </p>
       </div>
 
       <div class="card">
-        <h2 style="margin-block-start: 0;">Implementations &amp; Datasets</h2>
+        <h2 style="margin-block-start: 0;">Code &amp; Dataset Licensing</h2>
         {paper.implementations.length > 0 ? (
           <ul>
             {paper.implementations.map((impl) => (
               <li>
                 <a href={impl.repo_url} rel="noopener noreferrer">{impl.repo_url.replace('https://github.com/', '')}</a>
+                {impl.is_official ? ' (official)' : ' (community)'}
                 {impl.framework ? ` · ${impl.framework}` : ''}
-                {impl.license_spdx ? ` · ${impl.license_spdx}` : ''}
+                {impl.license_spdx ? ` · Code: ${impl.license_spdx}` : ' · Code license: check repo'}
                 {impl.stars != null ? ` · ${formatNumber(impl.stars)}★` : ''}
                 {impl.commit_sha ? ` · @${impl.commit_sha.slice(0, 7)}` : ''}
               </li>
@@ -97,20 +182,29 @@ const description = fitDescription(paper.summary_1s);
           <p style="color: var(--text-muted);">No linked implementation repository recorded yet.</p>
         )}
 
-        {paper.dataset_ids.length > 0 && (
+        {linkedDatasets.length > 0 && (
           <>
-            <h3>Datasets</h3>
+            <h3>Datasets (Commercial-Safe Registry)</h3>
             <ul>
-              {paper.dataset_ids.map((did) => {
-                const ds = datasetsById.get(did);
-                return ds ? (
-                  <li>
-                    <a href={ds.repo_url} rel="noopener noreferrer">{ds.name}</a> ({ds.license_spdx}, {ds.modality})
-                  </li>
-                ) : (
-                  <li>{did}</li>
-                );
-              })}
+              {linkedDatasets.map((ds) => (
+                <li>
+                  <a href={ds.repo_url} rel="noopener noreferrer">{ds.name}</a> — <strong>{ds.license_spdx}</strong> · {ds.modality}
+                  {ds.schema_target ? ` (${ds.schema_target})` : ''}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {linkedSamples.length > 0 && (
+          <>
+            <h3>Sample Fixtures</h3>
+            <ul>
+              {linkedSamples.map((s) => (
+                <li>
+                  <a href="/samples/">{s.name}</a> ({s.format.toUpperCase()}, {s.licence})
+                </li>
+              ))}
             </ul>
           </>
         )}
@@ -129,9 +223,10 @@ const description = fitDescription(paper.summary_1s);
                 <th>Task</th>
                 <th>Metric</th>
                 <th>Value</th>
+                <th>Split</th>
                 <th>Schema</th>
                 <th>Tier</th>
-                <th>Verified</th>
+                <th>Provenance</th>
               </tr>
             </thead>
             <tbody>
@@ -140,9 +235,10 @@ const description = fitDescription(paper.summary_1s);
                   <td><a href={`/benchmarks/${ev.task_id}/`}>{taskNames.get(ev.task_id) ?? ev.task_id}</a></td>
                   <td>{ev.metric_name}</td>
                   <td>{ev.metric_value != null ? `${ev.metric_value} ${ev.metric_unit ?? ''}` : '—'}</td>
+                  <td>{ev.split ?? '—'}</td>
                   <td>{ev.schema_target ?? '—'}</td>
-                  <td>{ev.verification_tier}</td>
-                  <td>{ev.verified_date ?? '—'}</td>
+                  <td><span class="pill">{ev.verification_tier}</span></td>
+                  <td>{ev.eval_commit ? `@${ev.eval_commit.slice(0, 7)} · ` : ''}{ev.verified_date ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -151,4 +247,41 @@ const description = fitDescription(paper.summary_1s);
       </div>
     </section>
   )}
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container">
+      <figure class="code-sample">
+        <div class="copy-bar">
+          <figcaption><strong>BibTeX Citation</strong></figcaption>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor={bibId}>Copy BibTeX</button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+        <pre tabindex="0"><code id={bibId}>{bibtex}</code></pre>
+      </figure>
+    </div>
+  </section>
+
+  {relatedPapers.length > 0 && (
+    <section class="section" style="padding-block-start: 0;">
+      <div class="container">
+        <div class="section-header">
+          <h2>Related AECO Papers</h2>
+        </div>
+        <div class="grid-2">
+          {relatedPapers.map((rp) => (
+            <article class="card">
+              <h3 style="margin-block-start: 0; font-size: 1rem;">
+                <a href={`/papers/${rp.paper_id}/`}>{rp.title}</a>
+              </h3>
+              <p style="margin-block-end: 0; font-size: 0.9rem; color: var(--text-muted);">{rp.summary_1s}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <script src="../../scripts/copy-button.ts"></script>
 </BaseLayout>
