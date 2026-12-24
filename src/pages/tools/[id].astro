@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
+import { papersForTool } from '../../lib/papers';
 import type { CatalogEntry } from '../../lib/data';
 import { GUIDES, guidePath } from '../../lib/guides';
 import {
@@ -36,6 +37,7 @@ const license = lic?.label ?? null;
 const licenseHref = lic?.url ?? null;
 const LIST_REPO = 'https://github.com/awesome-aeco/Awesome-AECO';
 const guides = GUIDES.filter((g) => g.toolIds.includes(entry.id));
+const relatedPapers = papersForTool(entry.id);
 // Provenance links: where the entry lives, its edit history, and open discussion about it.
 const historyUrl = `${LIST_REPO}/commits/main/readme.md`;
 const discussUrl = `${LIST_REPO}/issues?q=${encodeURIComponent(`"${entry.name}"`)}`;
@@ -194,6 +196,19 @@ const jsonLd = [
             <h3 style="font-size: 1rem;">Compared in our guides</h3>
             <ul>
               {guides.map((g) => <li><a href={guidePath(g.slug)}>{g.headline}</a></li>)}
+            </ul>
+          </>
+        )}
+        {relatedPapers.length > 0 && (
+          <>
+            <h3 style="font-size: 1rem;">Related papers &amp; benchmarks</h3>
+            <ul>
+              {relatedPapers.map((p) => (
+                <li>
+                  <a href={`/papers/${p.paper_id}/`}>{p.title}</a>
+                  {p.year ? ` (${p.year})` : ''}
+                </li>
+              ))}
             </ul>
           </>
         )}

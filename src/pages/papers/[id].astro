@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadPapers, loadBenchmarks, loadDatasets } from '../../lib/papers';
+import type { PaperRecord } from '../../lib/papers';
+import { formatNumber } from '../../lib/data';
+import { fitTitle, fitDescription, toolPath } from '../../lib/seo';
+
+export function getStaticPaths() {
+  const { papers } = loadPapers();
+  return papers.map((paper) => ({ params: { id: paper.paper_id }, props: { paper } }));
+}
+
+interface Props {
+  paper: PaperRecord;
+}
+
+const { paper } = Astro.props;
+const benchmarksFeed = loadBenchmarks();
+const datasetsFeed = loadDatasets();
+const taskNames = new Map(benchmarksFeed.tasks.map((t) => [t.task_id, t.name]));
+const datasetsById = new Map(datasetsFeed.datasets.map((d) => [d.dataset_id, d]));
+
+const title = fitTitle(`${paper.title} | AECO Papers with Code`, `${paper.paper_id} | Awesome AECO`);
+const description = fitDescription(paper.summary_1s);
+---
+
+<BaseLayout title={title} description={description} path={`/papers/${paper.paper_id}/`}>
+  <header class="section" style="padding-block-end: 1.5rem;">
+    <div class="container">
+      <p class="eyebrow"><a href="/papers/">Papers with Code</a></p>
+      <h1>{paper.title}</h1>
+      <p style="max-width: 72ch;">{paper.summary_1s}</p>
+      <div class="cta-row" style="margin-block-start: 1rem;">
+        {paper.doi && (
+          <a class="btn btn-sm" href={`https://doi.org/${paper.doi}`} rel="noopener noreferrer">DOI: {paper.doi}</a>
+        )}
+        {paper.arxiv_id && (
+          <a class="btn btn-secondary btn-sm" href={`https://arxiv.org/abs/${paper.arxiv_id}`} rel="noopener noreferrer">arXiv:{paper.arxiv_id}</a>
+        )}
+      </div>
+    </div>
+  </header>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container grid-2">
+      <div class="card">
+        <h2 style="margin-block-start: 0;">Metadata</h2>
+        <dl class="fact-list">
+          {paper.venue && (<><dt>Venue</dt><dd>{paper.venue}</dd></>)}
+          {paper.pub_date && (<><dt>Published</dt><dd>{paper.pub_date}</dd></>)}
+          {paper.oa_status && (<><dt>Open access</dt><dd>{paper.oa_status}</dd></>)}
+          {paper.authors.length > 0 && (
+            <>
+              <dt>Authors</dt>
+              <dd>{paper.authors.map((a) => a.name).join(', ')}</dd>
+            </>
+          )}
+          {paper.tool_ids.length > 0 && (
+            <>
+              <dt>Awesome AECO tools</dt>
+              <dd>
+                {paper.tool_ids.map((tid, idx) => (
+                  <>{idx > 0 ? ', ' : ''}<a href={toolPath(tid)}>{tid}</a></>
+                ))}
+              </dd>
+            </>
+          )}
+        </dl>
+
+        {paper.task_ids.length > 0 && (
+          <>
+            <h3>Tasks</h3>
+            <div class="pill-row">
+              {paper.task_ids.map((tid) => (
+                <a class="pill" href={`/benchmarks/${tid}/`}>{taskNames.get(tid) ?? tid}</a>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div class="card">
+        <h2 style="margin-block-start: 0;">Implementations &amp; Datasets</h2>
+        {paper.implementations.length > 0 ? (
+          <ul>
+            {paper.implementations.map((impl) => (
+              <li>
+                <a href={impl.repo_url} rel="noopener noreferrer">{impl.repo_url.replace('https://github.com/', '')}</a>
+                {impl.framework ? ` · ${impl.framework}` : ''}
+                {impl.license_spdx ? ` · ${impl.license_spdx}` : ''}
+                {impl.stars != null ? ` · ${formatNumber(impl.stars)}★` : ''}
+                {impl.commit_sha ? ` · @${impl.commit_sha.slice(0, 7)}` : ''}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p style="color: var(--text-muted);">No linked implementation repository recorded yet.</p>
+        )}
+
+        {paper.dataset_ids.length > 0 && (
+          <>
+            <h3>Datasets</h3>
+            <ul>
+              {paper.dataset_ids.map((did) => {
+                const ds = datasetsById.get(did);
+                return ds ? (
+                  <li>
+                    <a href={ds.repo_url} rel="noopener noreferrer">{ds.name}</a> ({ds.license_spdx}, {ds.modality})
+                  </li>
+                ) : (
+                  <li>{did}</li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {paper.evaluations.length > 0 && (
+    <section class="section" style="padding-block-start: 0;">
+      <div class="container card">
+        <h2 style="margin-block-start: 0;">Reported Evaluations</h2>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Metric</th>
+                <th>Value</th>
+                <th>Schema</th>
+                <th>Tier</th>
+                <th>Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paper.evaluations.map((ev) => (
+                <tr>
+                  <td><a href={`/benchmarks/${ev.task_id}/`}>{taskNames.get(ev.task_id) ?? ev.task_id}</a></td>
+                  <td>{ev.metric_name}</td>
+                  <td>{ev.metric_value != null ? `${ev.metric_value} ${ev.metric_unit ?? ''}` : '—'}</td>
+                  <td>{ev.schema_target ?? '—'}</td>
+                  <td>{ev.verification_tier}</td>
+                  <td>{ev.verified_date ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadBenchmarks } from '../../lib/papers';
+import { fitTitle, fitDescription } from '../../lib/seo';
+
+const benchmarks = loadBenchmarks();
+const title = fitTitle('AECO Benchmarks & Leaderboards | Awesome AECO', 'AECO Benchmarks | Awesome AECO');
+const description = fitDescription(
+  `${benchmarks.count} AECO benchmark tasks tracking schema-aware evaluations across Scan-to-BIM, IFC compliance, floorplan generation, and building energy.`
+);
+---
+
+<BaseLayout title={title} description={description} path="/benchmarks/">
+  <header class="section" style="padding-block-end: 1.5rem;">
+    <div class="container">
+      <p class="eyebrow">Papers with Code</p>
+      <h1>AECO Benchmarks &amp; Leaderboards</h1>
+      <p style="max-width: 68ch; color: var(--text-muted);">
+        AECO-grade evaluation tasks recording target IFC schema, hardware/runtime context, and tri-dated provenance
+        (<code>pub_date</code>, <code>verified_date</code>, <code>eval_commit</code>).
+      </p>
+      <div class="cta-row" style="margin-block-start: 1rem;">
+        <a class="btn btn-secondary btn-sm" href="/papers/">Browse papers</a>
+        <a class="btn btn-secondary btn-sm" href="/datasets/">Open datasets</a>
+        <a class="btn btn-secondary btn-sm" href="/data/benchmarks.json">benchmarks.json</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container" style="display: grid; gap: 1rem;">
+      {benchmarks.tasks.map((task) => (
+        <article class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; align-items: baseline;">
+            <h2 style="margin: 0; font-size: 1.15rem;">
+              <a href={`/benchmarks/${task.task_id}/`}>{task.name}</a>
+            </h2>
+            <span class="pill">{task.category}</span>
+          </div>
+          <p style="margin-block: 0.5rem;">{task.definition}</p>
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+            Primary metric: <strong>{task.primary_metric}</strong> ({task.metric_direction === 'max' ? 'higher is better' : 'lower is better'}) ·
+            {task.evaluations.length} recorded evaluation{task.evaluations.length === 1 ? '' : 's'}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

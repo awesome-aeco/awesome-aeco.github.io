@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadDatasets } from '../../lib/papers';
+import { fitTitle, fitDescription, toolPath } from '../../lib/seo';
+
+const feed = loadDatasets();
+const title = fitTitle('Open AECO Research Datasets | Awesome AECO', 'AECO Datasets | Awesome AECO');
+const description = fitDescription(
+  `${feed.count} open-licensed AECO benchmark datasets (CC-BY-4.0 / MIT / CC0-1.0) for IFC, floorplan graphs, and Scan-to-BIM.`
+);
+---
+
+<BaseLayout title={title} description={description} path="/datasets/">
+  <header class="section" style="padding-block-end: 1.5rem;">
+    <div class="container">
+      <p class="eyebrow">Papers with Code</p>
+      <h1>Open AECO Research Datasets</h1>
+      <p style="max-width: 68ch; color: var(--text-muted);">
+        Every dataset listed here carries an explicit open-reuse SPDX license (non-commercial and form-gated corpora are excluded).
+      </p>
+      <div class="cta-row" style="margin-block-start: 1rem;">
+        <a class="btn btn-secondary btn-sm" href="/papers/">Browse papers</a>
+        <a class="btn btn-secondary btn-sm" href="/samples/">Sample IFC/IDS files</a>
+        <a class="btn btn-secondary btn-sm" href="/data/datasets.json">datasets.json</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container" style="display: grid; gap: 1rem;">
+      {feed.datasets.map((ds) => (
+        <article class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; align-items: baseline;">
+            <h2 style="margin: 0; font-size: 1.15rem;">
+              <a href={ds.repo_url} rel="noopener noreferrer">{ds.name}</a>
+            </h2>
+            <span class="pill">{ds.license_spdx}</span>
+          </div>
+          <div class="pill-row" style="margin-block-start: 0.75rem;">
+            <span class="pill">Modality: {ds.modality}</span>
+            {ds.schema_target && <span class="pill">Schema: {ds.schema_target}</span>}
+            {ds.doi && (
+              <a class="pill" href={`https://doi.org/${ds.doi}`} rel="noopener noreferrer">DOI: {ds.doi}</a>
+            )}
+            {ds.catalog_id && (
+              <a class="pill" href={toolPath(ds.catalog_id)}>Catalog entry</a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

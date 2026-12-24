@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadPapers, loadBenchmarks } from '../../lib/papers';
+import { formatNumber } from '../../lib/data';
+import { fitTitle, fitDescription } from '../../lib/seo';
+
+const papersFeed = loadPapers();
+const benchmarksFeed = loadBenchmarks();
+const taskNames = new Map(benchmarksFeed.tasks.map((t) => [t.task_id, t.name]));
+
+const title = fitTitle('AECO Papers with Code: Research, Repos & Benchmarks | Awesome AECO', 'AECO Papers with Code | Awesome AECO');
+const description = fitDescription(
+  `${papersFeed.count} open-access AECO research papers linked to official GitHub repositories, open datasets, and reproducible benchmarks.`
+);
+---
+
+<BaseLayout title={title} description={description} path="/papers/">
+  <header class="section" style="padding-block-end: 1.5rem;">
+    <div class="container">
+      <p class="eyebrow">Papers with Code</p>
+      <h1>AECO Papers with Code</h1>
+      <p style="max-width: 68ch; color: var(--text-muted);">
+        Research papers in Architecture, Engineering, Construction &amp; Operations linked to official code repositories,
+        open-licensed datasets, and benchmark tasks. Ranked by linked repository star velocity and recency.
+      </p>
+      <div class="cta-row" style="margin-block-start: 1rem;">
+        <a class="btn btn-secondary btn-sm" href="/benchmarks/">View leaderboards</a>
+        <a class="btn btn-secondary btn-sm" href="/datasets/">Open datasets</a>
+        <a class="btn btn-secondary btn-sm" href="/data/papers.json">papers.json</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container" style="display: grid; gap: 1rem;">
+      {papersFeed.papers.map((paper) => {
+        const primaryImpl = paper.implementations[0];
+        return (
+          <article class="card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; align-items: baseline;">
+              <h2 style="margin: 0; font-size: 1.15rem;">
+                <a href={`/papers/${paper.paper_id}/`}>{paper.title}</a>
+              </h2>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">
+                {paper.venue ?? 'Preprint'}{paper.year ? ` · ${paper.year}` : ''}
+              </span>
+            </div>
+            <p style="margin-block: 0.5rem;">{paper.summary_1s}</p>
+            <div class="pill-row">
+              {paper.task_ids.map((tid) => (
+                <a class="pill" href={`/benchmarks/${tid}/`}>{taskNames.get(tid) ?? tid}</a>
+              ))}
+              {primaryImpl && (
+                <a class="pill" href={primaryImpl.repo_url} rel="noopener noreferrer">
+                  Code{primaryImpl.stars != null ? ` (${formatNumber(primaryImpl.stars)}★)` : ''}
+                </a>
+              )}
+              {paper.arxiv_id && (
+                <a class="pill" href={`https://arxiv.org/abs/${paper.arxiv_id}`} rel="noopener noreferrer">
+                  arXiv:{paper.arxiv_id}
+                </a>
+              )}
+              {paper.doi && (
+                <a class="pill" href={`https://doi.org/${paper.doi}`} rel="noopener noreferrer">
+                  DOI
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

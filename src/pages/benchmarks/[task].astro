@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadBenchmarks } from '../../lib/papers';
+import type { BenchmarkTask } from '../../lib/papers';
+import { fitTitle, fitDescription } from '../../lib/seo';
+
+export function getStaticPaths() {
+  const { tasks } = loadBenchmarks();
+  return tasks.map((task) => ({ params: { task: task.task_id }, props: { task } }));
+}
+
+interface Props {
+  task: BenchmarkTask;
+}
+
+const { task } = Astro.props;
+const title = fitTitle(`${task.name} Leaderboard | Awesome AECO`, `${task.name} | Awesome AECO`);
+const description = fitDescription(task.definition);
+---
+
+<BaseLayout title={title} description={description} path={`/benchmarks/${task.task_id}/`}>
+  <header class="section" style="padding-block-end: 1.5rem;">
+    <div class="container">
+      <p class="eyebrow"><a href="/benchmarks/">AECO Benchmarks</a></p>
+      <h1>{task.name}</h1>
+      <p style="max-width: 72ch;">{task.definition}</p>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        Category: {task.category} · Primary metric: <strong>{task.primary_metric}</strong>
+      </p>
+    </div>
+  </header>
+
+  <section class="section" style="padding-block-start: 0;">
+    <div class="container card">
+      {task.evaluations.length > 0 ? (
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Paper</th>
+                <th>Metric</th>
+                <th>Value</th>
+                <th>Split</th>
+                <th>Schema</th>
+                <th>Tier</th>
+                <th>Commit / Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {task.evaluations.map((ev) => (
+                <tr>
+                  <td><a href={`/papers/${ev.paper_id}/`}>{ev.paper_title ?? ev.paper_id}</a></td>
+                  <td>{ev.metric_name}</td>
+                  <td>{ev.metric_value != null ? `${ev.metric_value} ${ev.metric_unit ?? ''}` : '—'}</td>
+                  <td>{ev.split ?? '—'}</td>
+                  <td>{ev.schema_target ?? '—'}</td>
+                  <td>{ev.verification_tier}</td>
+                  <td>{ev.eval_commit ? `@${ev.eval_commit.slice(0, 7)} · ` : ''}{ev.verified_date ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p style="color: var(--text-muted); margin: 0;">
+          No verified evaluations recorded yet for this task. Submit a benchmark result via Awesome-AECO.
+        </p>
+      )}
+    </div>
+  </section>
+</BaseLayout>
