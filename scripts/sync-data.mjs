@@ -131,3 +131,18 @@ for (const relDest of ['src/synced/skills.json', 'public/data/skills.json']) {
   mkdirSync(dirname(fullDest), { recursive: true });
   writeFileSync(fullDest, skillsBuf);
 }
+
+// Verified MIT lab demos (tracked in src/data/demos.json; refreshed from local sibling awesome-aeco-lab when present).
+const demosLocal = resolve(rootDir, '../awesome-aeco-lab/results/demos.json');
+const demosTracked = join(rootDir, 'src/data/demos.json');
+if (!process.env.CI && existsSync(demosLocal)) {
+  const demosBuf = readFileSync(demosLocal);
+  mkdirSync(dirname(demosTracked), { recursive: true });
+  writeFileSync(demosTracked, demosBuf);
+  console.log(`[sync] Refreshed src/data/demos.json from local sibling: ${demosLocal}`);
+}
+if (existsSync(demosTracked)) {
+  const publicDemos = join(rootDir, 'public/data/demos.json');
+  mkdirSync(dirname(publicDemos), { recursive: true });
+  copyFileSync(demosTracked, publicDemos);
+}

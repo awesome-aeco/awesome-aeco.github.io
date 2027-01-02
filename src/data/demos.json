@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "verified_at": "2027-01-02",
+  "python_version": "3.12.9",
+  "pytest_summary": "9 passed in 8.68s",
+  "demos": [
+    {
+      "slug": "pynite-beam-demo",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "package": "pynitefea==3.4.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Simply Supported 6 m Steel Beam (UDL 10 kN/m)",
+      "summary": "Models a 6 m pin-roller IPE300 steel beam under 10 kN/m uniform load in Pynite 3.4.0 and verifies reactions, midspan moment, and deflection against textbook beam equations.",
+      "tested_functions": [
+        "FEModel3D.add_node",
+        "FEModel3D.def_support",
+        "FEModel3D.add_material",
+        "FEModel3D.add_section",
+        "FEModel3D.add_member",
+        "FEModel3D.add_member_dist_load",
+        "FEModel3D.analyze",
+        "Member3D.moment",
+        "Member3D.deflection"
+      ],
+      "output": {
+        "span_m": 6.0,
+        "udl_kn_m": 10.0,
+        "reaction_n1_kn": 30.0,
+        "reaction_n2_kn": 30.0,
+        "midspan_moment_kn_m": -45.0,
+        "midspan_deflection_mm": -9.612
+      },
+      "note": "Exact match to analytical solution: R = wL/2 = 30.0 kN, M_max = wL^2/8 = 45.0 kN*m."
+    },
+    {
+      "slug": "compas-geometry-demo",
+      "tool_id": "compas",
+      "tool_name": "COMPAS",
+      "package": "compas==3.0.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "3D Room Volume & PolygonalSurface Properties (COMPAS 3.0)",
+      "summary": "Creates a 6 m x 4 m x 3 m architectural room Box, converts it to a PolygonalSurface using the COMPAS 3.0 API, and checks topology, manifoldness, volume, and surface area.",
+      "tested_functions": [
+        "compas.geometry.Frame.worldXY",
+        "compas.geometry.Box",
+        "Box.to_polygonal_surface",
+        "PolygonalSurface.vertices",
+        "PolygonalSurface.faces",
+        "PolygonalSurface.edges",
+        "PolygonalSurface.is_manifold",
+        "PolygonalSurface.is_closed"
+      ],
+      "output": {
+        "dimensions_m": [6.0, 4.0, 3.0],
+        "vertices": 8,
+        "faces": 6,
+        "edges": 12,
+        "volume_m3": 72.0,
+        "surface_area_m2": 108.0,
+        "is_manifold": true,
+        "is_closed": true
+      },
+      "note": "API note for COMPAS 3.0: Mesh.from_shape(box) was removed in favor of box.to_polygonal_surface() with len(surface.vertices/faces/edges) and boolean properties is_manifold / is_closed."
+    },
+    {
+      "slug": "sectionproperties-rect-demo",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "package": "sectionproperties==3.11.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "200 x 400 mm Rectangular Cross-Section Properties",
+      "summary": "Meshes a 200 mm x 400 mm rectangular section with sectionproperties 3.11.0 and validates cross-sectional area, second moment of area (Ixx), and elastic section modulus (Zxx).",
+      "tested_functions": [
+        "sectionproperties.pre.library.rectangular_section",
+        "Geometry.create_mesh",
+        "Section.calculate_geometric_properties",
+        "Section.get_area",
+        "Section.get_ic",
+        "Section.get_z"
+      ],
+      "output": {
+        "width_mm": 200.0,
+        "depth_mm": 400.0,
+        "area_mm2": 80000.0,
+        "ixx_mm4": 1066666666.7,
+        "zxx_mm3": 5333333.3
+      },
+      "note": "Exact match to analytical formulas: A = b*d = 80,000 mm^2, Ixx = b*d^3/12 = 1.0667e9 mm^4, Zxx = b*d^2/6 = 5.3333e6 mm^3."
+    },
+    {
+      "slug": "geolysis-python312-check",
+      "tool_id": "geolysis",
+      "tool_name": "geolysis",
+      "package": "geolysis (latest on PyPI as of 2027-01-02)",
+      "license": "MIT",
+      "status": "issue_found",
+      "title": "Import Compatibility Check on Python 3.12",
+      "summary": "Automated lab import test attempting to load geolysis on Python 3.12 via uv run.",
+      "tested_functions": [
+        "import geolysis"
+      ],
+      "output": {
+        "error": "TypeError: DependsOn.__init__() got an unexpected keyword argument 'shape' (geolysis/foundation.py:411)"
+      },
+      "note": "Upstream dependency incompatibility observed on Python 3.12 on 2027-01-02. Pin an older dependency version or check upstream issues before using in production."
+    }
+  ]
+}

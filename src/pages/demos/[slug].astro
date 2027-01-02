@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL, ORG_ID } from '../../lib/seo';
+import { loadDemos } from '../../lib/demos';
+import type { LabDemo } from '../../lib/demos';
+
+export function getStaticPaths() {
+  const { demos } = loadDemos();
+  return demos.map((demo) => ({ params: { slug: demo.slug }, props: { demo } }));
+}
+
+interface Props {
+  demo: LabDemo;
+}
+
+const { demo } = Astro.props;
+const { verified_at, python_version } = loadDemos();
+const path = `/demos/${demo.slug}/`;
+const title = `${demo.tool_name} Demo — ${demo.status === 'passed' ? 'Verified' : 'Check'} | Awesome AECO`;
+const description = demo.summary.slice(0, 158);
+
+const techArticleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  '@id': `${SITE_URL}${path}#article`,
+  headline: `${demo.tool_name}: ${demo.title}`,
+  description: demo.summary,
+  url: `${SITE_URL}${path}`,
+  dateModified: verified_at || undefined,
+  inLanguage: 'en',
+  license: 'https://opensource.org/licenses/MIT',
+  isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+  publisher: { '@id': ORG_ID },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[techArticleSchema]}
+  breadcrumbs={[{ name: 'Lab Demos', path: '/demos/' }, { name: demo.tool_name }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>{demo.tool_name}: {demo.title}</h1>
+      <p>{demo.summary}</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        <span class={demo.status === 'passed' ? 'pill' : 'pill pill-warn'}>
+          {demo.status === 'passed' ? 'passed' : 'issue found'}
+        </span>
+        · Package: <code>{demo.package}</code>
+        · License: <strong>{demo.license}</strong>
+        · Python {python_version}
+        · Verified <time datetime={verified_at}>{verified_at}</time>
+      </p>
+      <p class="cta-row" style="margin-block-start: 1rem;">
+        <a class="btn btn-primary btn-sm" href={`/tools/${demo.tool_id}/`}>View {demo.tool_name} tool page</a>
+        <a class="btn btn-secondary btn-sm" href="/demos/">All lab demos</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2>Tested Functions &amp; API Symbols</h2>
+      <ul>
+        {demo.tested_functions.map((fn) => <li><code>{fn}</code></li>)}
+      </ul>
+
+      <h2>Recorded Output</h2>
+      <pre><code>{JSON.stringify(demo.output, null, 2)}</code></pre>
+
+      <h2>Notes &amp; Verification</h2>
+      <p>{demo.note}</p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL, ORG_ID } from '../../lib/seo';
+import { loadDemos } from '../../lib/demos';
+
+const data = loadDemos();
+const path = '/demos/';
+const title = 'Verified AECO Lab Demos & Test Logs | Awesome AECO';
+const description = `${data.demos.length} executed MIT-licensed AECO library checks and reproducible demos (${data.pytest_summary}) cross-referenced to their directory tool pages.`;
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${SITE_URL}${path}#page`,
+  name: 'Awesome AECO Lab Demos',
+  description,
+  url: `${SITE_URL}${path}`,
+  dateModified: data.verified_at || undefined,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+  publisher: { '@id': ORG_ID },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[collectionSchema]}
+  breadcrumbs={[{ name: 'Lab Demos' }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Verified AECO Lab Demos</h1>
+      <p>
+        Reproducible demos and compatibility checks executed on real MIT-licensed packages from the
+        <a href="/awesome/">Awesome AECO directory</a>. Every result below links directly to and from the tool's page,
+        including honest compatibility findings when an import breaks.
+      </p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        Last verified <time datetime={data.verified_at}>{data.verified_at}</time>
+        · Python {data.python_version}
+        · Suite: <strong>{data.pytest_summary}</strong>
+        · JSON: <a href="/data/demos.json">demos.json</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Demo / Check</th>
+              <th scope="col">Tool</th>
+              <th scope="col">Package</th>
+              <th scope="col">Status</th>
+              <th scope="col">Tested Functions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.demos.map((d) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/demos/${d.slug}/`}>{d.title}</a>
+                  <span style="display:block;font-weight:400;font-size:0.8rem;color:var(--text-muted);margin-block-start:0.25rem;">
+                    {d.summary}
+                  </span>
+                </th>
+                <td><a href={`/tools/${d.tool_id}/`}>{d.tool_name}</a></td>
+                <td><code>{d.package}</code><br /><small>{d.license}</small></td>
+                <td>
+                  <span class={d.status === 'passed' ? 'pill' : 'pill pill-warn'}>
+                    {d.status === 'passed' ? 'passed' : 'issue found'}
+                  </span>
+                </td>
+                <td><code>{d.tested_functions.length}</code> symbol{d.tested_functions.length === 1 ? '' : 's'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

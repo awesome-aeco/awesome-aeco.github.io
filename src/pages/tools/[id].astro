@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import { loadCatalog, formatNumber } from '../../lib/data';
 import { papersForTool } from '../../lib/papers';
+import { demosForTool } from '../../lib/demos';
 import type { CatalogEntry } from '../../lib/data';
 import { GUIDES, guidePath } from '../../lib/guides';
 import {
@@ -38,6 +39,7 @@ const licenseHref = lic?.url ?? null;
 const LIST_REPO = 'https://github.com/awesome-aeco/Awesome-AECO';
 const guides = GUIDES.filter((g) => g.toolIds.includes(entry.id));
 const relatedPapers = papersForTool(entry.id);
+const relatedDemos = demosForTool(entry.id);
 // Provenance links: where the entry lives, its edit history, and open discussion about it.
 const historyUrl = `${LIST_REPO}/commits/main/readme.md`;
 const discussUrl = `${LIST_REPO}/issues?q=${encodeURIComponent(`"${entry.name}"`)}`;
@@ -196,6 +198,23 @@ const jsonLd = [
             <h3 style="font-size: 1rem;">Compared in our guides</h3>
             <ul>
               {guides.map((g) => <li><a href={guidePath(g.slug)}>{g.headline}</a></li>)}
+            </ul>
+          </>
+        )}
+        {relatedDemos.length > 0 && (
+          <>
+            <h3 style="font-size: 1rem;">Tested lab demos &amp; checks</h3>
+            <ul>
+              {relatedDemos.map((d) => (
+                <li>
+                  <a href={`/demos/${d.slug}/`}>{d.title}</a>{' '}
+                  <span class={d.status === 'passed' ? 'pill' : 'pill pill-warn'}>
+                    {d.status === 'passed' ? 'passed' : 'issue found'}
+                  </span>
+                  <br />
+                  <small>Tested: {d.tested_functions.slice(0, 4).map((f) => f.split('.').at(-1)).join(', ')}{d.tested_functions.length > 4 ? ` (+${d.tested_functions.length - 4} more)` : ''}</small>
+                </li>
+              ))}
             </ul>
           </>
         )}
