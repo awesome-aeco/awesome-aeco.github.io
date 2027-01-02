@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "verified_at": "2027-01-02",
   "python_version": "3.12.9",
-  "pytest_summary": "17 passed (Batch 1 + openBIM: 9; Batch 2: 3; Batch 3: 2; Advanced: 3)",
+  "pytest_summary": "20 passed (Batches 1-3 + openBIM + Advanced: 17; Integrations & Comparison: 3)",
   "demos": [
     {
       "slug": "pynite-beam-demo",
@@ -320,6 +320,86 @@
         "total_member_length_m": 58.46
       },
       "note": "Parametric topology verified deterministically: 6 bottom chords + 5 top chords + 12 diagonals = 23 members."
+    },
+    {
+      "slug": "integration-sectionproperties-to-pynite",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "package": "sectionproperties==3.11.0 + pynitefea==3.4.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Integration: sectionproperties to Pynite Beam FEA",
+      "summary": "Computes IPE 300 cross-section properties (A, Iz, Iy, J) via sectionproperties FEM meshing, converts mm to m, feeds them into Pynite 3D beam FEA, and verifies deflection against Euler-Bernoulli.",
+      "tested_functions": [
+        "sectionproperties.pre.library.i_section",
+        "Section.get_area",
+        "Section.get_ic",
+        "Section.get_j",
+        "FEModel3D.add_section",
+        "Member3D.deflection"
+      ],
+      "output": {
+        "pipeline": "sectionproperties -> Pynite",
+        "area_m2": 0.005387,
+        "iz_m4": 0.000083667,
+        "pynite_defl_mm": 9.604,
+        "euler_bernoulli_defl_mm": 9.604,
+        "diff_pct": 0.0
+      },
+      "note": "End-to-end tool interoperability: Pynite deflection using sectionproperties FEM output matches closed-form 5wL^4/(384EI) to 0.0% difference."
+    },
+    {
+      "slug": "integration-ifcopenshell-to-ezdxf",
+      "tool_id": "ifcopenshell",
+      "tool_name": "IfcOpenShell",
+      "package": "ifcopenshell==0.9.0.post1 + ezdxf==1.4.5",
+      "license": "LGPL-3.0 + MIT",
+      "status": "passed",
+      "title": "Integration: IfcOpenShell IFC4 Audit to Layered DXF",
+      "summary": "Creates an IFC4 model with one fire-rated wall and one unrated wall, extracts Pset_WallCommon.FireRating via IfcOpenShell, and emits layered DXF R2010 annotations (green OK / red MISSING) in ezdxf.",
+      "tested_functions": [
+        "ifcopenshell.api.run",
+        "ifcopenshell.util.element.get_psets",
+        "ezdxf.new",
+        "Modelspace.add_text",
+        "ezdxf.readfile"
+      ],
+      "output": {
+        "pipeline": "IfcOpenShell -> ezdxf",
+        "ifc_walls": 2,
+        "fire_rated_ok": 1,
+        "fire_rating_missing": 1,
+        "dxf_entities": 2,
+        "dxf_bytes": 15917
+      },
+      "note": "Demonstrates OpenBIM-to-2D-CAD coordination handoff using stable IFC GlobalId prefixes on separate DXF audit layers."
+    },
+    {
+      "slug": "comparison-ipe300-mesh-convergence",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "package": "sectionproperties==3.11.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Comparison: IPE 300 Mesh Convergence vs EN 10034",
+      "summary": "Compares coarse (100 mm), medium (25 mm), and fine (10 mm) sectionproperties meshes against nominal EN 10034 IPE 300 table values for area and Ixx.",
+      "tested_functions": [
+        "sectionproperties.pre.library.i_section",
+        "Geometry.create_mesh",
+        "Section.calculate_geometric_properties",
+        "Section.get_area",
+        "Section.get_ic"
+      ],
+      "output": {
+        "reference_area_mm2": 5381.0,
+        "reference_ixx_mm4": 83560000.0,
+        "runs": [
+          { "mesh_size_mm": 100.0, "area_mm2": 5387.1, "area_err_pct": 0.114, "ixx_mm4": 83667205.1, "ixx_err_pct": 0.128 },
+          { "mesh_size_mm": 25.0, "area_mm2": 5387.1, "area_err_pct": 0.114, "ixx_mm4": 83667205.1, "ixx_err_pct": 0.128 },
+          { "mesh_size_mm": 10.0, "area_mm2": 5387.1, "area_err_pct": 0.114, "ixx_mm4": 83667205.1, "ixx_err_pct": 0.128 }
+        ]
+      },
+      "note": "Exact geometric integration converges even at 100 mm mesh size (0.114% area, 0.128% Ixx vs nominal rounded EN 10034 table)."
     }
   ]
 }

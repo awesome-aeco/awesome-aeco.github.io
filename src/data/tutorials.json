@@ -144,6 +144,29 @@
           "code": "members = [Line(bottom[i], bottom[i + 1]) for i in range(bays)]\nmembers += [Line(top[i], top[i + 1]) for i in range(bays - 1)]\nfor i in range(bays):\n    members += [Line(bottom[i], top[i]), Line(top[i], bottom[i + 1])]\nprint(\"Members:\", len(members), \"Total length (m):\", round(sum(m.length for m in members), 2))"
         }
       ]
+    },
+    {
+      "slug": "sectionproperties-to-pynite",
+      "title": "Pipeline: sectionproperties to Pynite 3D Beam FEA",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "tested_with": "sectionproperties 3.11.0 + pynitefea 3.4.0 · 2027-01-02",
+      "demo_slug": "integration-sectionproperties-to-pynite",
+      "skill_slug": "load-path-check",
+      "summary": "Pass FEM-computed IPE 300 section properties from sectionproperties straight into Pynite (with mm-to-m unit conversion) and verify 0.0% deflection error.",
+      "install": "uv run --with sectionproperties --with pynitefea python3 pipeline.py",
+      "steps": [
+        {
+          "heading": "1. Compute section properties in mm and convert to SI metres",
+          "body": "Watch the unit conversion carefully: multiply area by 1e-6 (mm^2 to m^2) and second moments / J by 1e-12 (mm^4 to m^4). Map major axis Ixx to Pynite Iz.",
+          "code": "from sectionproperties.pre.library import i_section\nfrom sectionproperties.analysis import Section\n\ngeom = i_section(d=300.0, b=150.0, t_f=10.7, t_w=7.1, r=15.0, n_r=8)\ngeom.create_mesh(mesh_sizes=[25.0])\nsec = Section(geometry=geom)\nsec.calculate_geometric_properties()\nsec.calculate_warping_properties()\n\narea_m2 = float(sec.get_area()) * 1e-6\niz_m4 = float(sec.get_ic()[0]) * 1e-12\niy_m4 = float(sec.get_ic()[1]) * 1e-12\nj_m4 = float(sec.get_j()) * 1e-12"
+        },
+        {
+          "heading": "2. Solve in Pynite and cross-check Euler-Bernoulli deflection",
+          "body": "Lab output: Pynite midspan deflection = 9.604 mm vs closed-form 5wL^4/(384EI) = 9.604 mm (0.0% difference).",
+          "code": "from Pynite import FEModel3D\n\nspan, udl, e_kpa = 6.0, 10.0, 210e6\nmodel = FEModel3D()\nmodel.add_node(\"N1\", 0, 0, 0); model.add_node(\"N2\", span, 0, 0)\nmodel.def_support(\"N1\", True, True, True, True, False, False)\nmodel.def_support(\"N2\", False, True, True, False, False, False)\nmodel.add_material(\"Steel\", E=e_kpa, G=81e6, nu=0.3, rho=78.5)\nmodel.add_section(\"IPE300_FE\", A=area_m2, Iy=iy_m4, Iz=iz_m4, J=j_m4)\nmodel.add_member(\"B1\", \"N1\", \"N2\", \"Steel\", \"IPE300_FE\")\nmodel.add_member_dist_load(\"B1\", \"Fy\", -udl, -udl, 0, span)\nmodel.analyze()\nprint(\"Deflection (mm):\", round(abs(float(model.members[\"B1\"].deflection(\"dy\", span / 2, \"Combo 1\"))) * 1000, 3))"
+        }
+      ]
     }
   ]
 }
