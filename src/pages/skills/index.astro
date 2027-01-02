@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL, ORG_ID } from '../../lib/seo';
+import skillsData from '../../synced/skills.json';
+
+interface PluginEntry {
+  name: string;
+  version: string;
+  description: string;
+  category: string;
+  license: string;
+  keywords: string[];
+  has_mcp: boolean;
+  has_agents: boolean;
+  skills: string[];
+  path: string;
+  install_command: string;
+}
+
+interface SkillEntry {
+  slug: string;
+  plugin: string;
+  description: string;
+  license: string;
+  compatibility: string;
+  privacy_tier: string;
+  external_endpoints: string[];
+  diagnostic_dag_stage: string | null;
+  has_scripts: boolean;
+  path: string;
+  install_command: string;
+}
+
+const plugins = (skillsData.plugins ?? []) as PluginEntry[];
+const skills = (skillsData.skills ?? []) as SkillEntry[];
+const generatedAt = skillsData.generated_at || '';
+const repoUrl = skillsData.repository || 'https://github.com/awesome-aeco/awesome-aeco-skills';
+
+const path = '/skills/';
+const title = 'AECO Agent Skills & Plugins Marketplace | Awesome AECO';
+const description = `${plugins.length} cross-platform AECO plugins and ${skills.length} privacy-tiered Agent Skills (SKILL.md) for Google Antigravity, Claude Code, Cursor, and Codex.`;
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${SITE_URL}${path}#page`,
+  name: 'Awesome AECO Skills & Plugins',
+  description,
+  url: `${SITE_URL}${path}`,
+  dateModified: generatedAt || undefined,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+  publisher: { '@id': ORG_ID },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[collectionSchema]}
+  breadcrumbs={[{ name: 'Skills & Plugins' }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>AECO Agent Skills &amp; Plugins</h1>
+      <p>
+        {plugins.length} cross-platform domain plugins and {skills.length} privacy-tiered Agent Skills (<code>SKILL.md</code>)
+        covering openBIM, IFC/IDS/BCF, and Primavera P6 schedule audits. Built for Google Antigravity, Claude Code / Cowork,
+        Cursor, Codex, and any client supporting the <a href="https://agentskills.io" rel="noopener noreferrer">agentskills.io</a> open standard.
+      </p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        Source: <a href={repoUrl} rel="noopener noreferrer">awesome-aeco/awesome-aeco-skills</a> (MIT)
+        · Machine-readable manifest: <a href="/data/skills.json">skills.json</a>
+        {generatedAt && <> · Updated <time datetime={generatedAt}>{generatedAt}</time></>}
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2 style="margin-block-start: 0;">Install the Marketplace</h2>
+      <pre><code>{`claude plugin marketplace add awesome-aeco/awesome-aeco-skills
+claude plugin install aeco-overview@awesome-aeco-skills
+claude plugin install aeco-construction@awesome-aeco-skills
+claude plugin install aeco-engineering@awesome-aeco-skills`}</code></pre>
+
+      <h2 style="margin-block-start: 2rem;">Plugins ({plugins.length})</h2>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Plugin</th>
+              <th scope="col">Description</th>
+              <th scope="col">Components</th>
+              <th scope="col">Install</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plugins.map((p) => (
+              <tr>
+                <th scope="row">
+                  <a href={`${repoUrl}/tree/main/${p.path}`} rel="noopener noreferrer">{p.name}</a>
+                  <span class="skill-meta">v{p.version} · {p.license}</span>
+                </th>
+                <td>{p.description}</td>
+                <td>
+                  {p.skills.length} skill{p.skills.length === 1 ? '' : 's'}
+                  {p.has_mcp && <><br /><span class="pill">MCP</span></>}
+                  {p.has_agents && <><br /><span class="pill">Agent</span></>}
+                </td>
+                <td><code>{p.install_command}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-block-start: 2.5rem;">All Skills ({skills.length})</h2>
+      <div class="filter-bar" role="search" aria-label="Filter skills">
+        <div class="filter-row">
+          <div class="field">
+            <label for="sk-plugin">Plugin</label>
+            <select id="sk-plugin" data-filter="plugin">
+              <option value="">All plugins</option>
+              {plugins.map((p) => <option value={p.name}>{p.name}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="sk-privacy">Privacy Tier</label>
+            <select id="sk-privacy" data-filter="privacy">
+              <option value="">All tiers</option>
+              <option value="local-only">local-only</option>
+              <option value="external-query">external-query</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-table-wrap">
+        <table class="compare-table skills-table">
+          <thead>
+            <tr>
+              <th scope="col">Skill</th>
+              <th scope="col">Plugin</th>
+              <th scope="col">Privacy Tier</th>
+              <th scope="col">Install Command</th>
+            </tr>
+          </thead>
+          <tbody>
+            {skills.map((s) => (
+              <tr data-plugin={s.plugin} data-privacy={s.privacy_tier}>
+                <th scope="row">
+                  <a href={`${repoUrl}/tree/main/${s.path}`} rel="noopener noreferrer">{s.slug}</a>
+                  {s.has_scripts && <span class="pill">scripts</span>}
+                  <span class="skill-meta">{s.description}</span>
+                </th>
+                <td><code>{s.plugin}</code></td>
+                <td>
+                  <span class={s.privacy_tier === 'external-query' ? 'pill pill-warn' : 'pill'}>
+                    {s.privacy_tier}
+                  </span>
+                  {s.external_endpoints.length > 0 && (
+                    <span class="skill-meta">{s.external_endpoints.join(', ')}</span>
+                  )}
+                </td>
+                <td><code>{s.install_command}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('select[data-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('.skills-table tbody tr'));
+
+  function apply(): void {
+    for (const row of rows) {
+      const match = selects.every((s) => !s.value || row.dataset[s.dataset.filter as string] === s.value);
+      row.hidden = !match;
+    }
+  }
+
+  for (const s of selects) s.addEventListener('change', apply);
+</script>
+
+<style>
+  .skill-meta {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-block-start: 0.25rem;
+  }
+</style>

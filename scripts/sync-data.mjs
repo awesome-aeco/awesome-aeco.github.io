@@ -104,3 +104,30 @@ for (const week of weeks) {
 }
 writeFileSync(join(weeklyDest, 'index.json'), JSON.stringify({ schema_version: 1, weeks }, null, 2) + '\n');
 console.log(`[sync] Synced ${weeks.length} weekly snapshot(s).`);
+
+// Plugin & Agent Skills manifest from awesome-aeco/awesome-aeco-skills.
+const skillsLocal = resolve(rootDir, '../awesome-aeco-skills/skills.json');
+const skillsRemote =
+  process.env.AWESOME_AECO_SKILLS_URL ||
+  'https://raw.githubusercontent.com/awesome-aeco/awesome-aeco-skills/main/skills.json';
+let skillsBuf = null;
+if (!process.env.CI && existsSync(skillsLocal)) {
+  skillsBuf = readFileSync(skillsLocal);
+  console.log(`[sync] Copied skills.json from local sibling: ${skillsLocal}`);
+} else {
+  const res = await fetch(skillsRemote);
+  if (res.ok) {
+    skillsBuf = Buffer.from(await res.arrayBuffer());
+    console.log(`[sync] Fetched skills.json from ${skillsRemote}`);
+  } else {
+    console.warn(`[sync] Warning: failed to fetch skills.json (${res.status}); writing empty fallback.`);
+    skillsBuf = Buffer.from(
+      JSON.stringify({ schema_version: '1.0', generated_at: '', marketplace: 'awesome-aeco-skills', repository: 'https://github.com/awesome-aeco/awesome-aeco-skills', plugins: [], skills: [] }, null, 2) + '\n'
+    );
+  }
+}
+for (const relDest of ['src/synced/skills.json', 'public/data/skills.json']) {
+  const fullDest = join(rootDir, relDest);
+  mkdirSync(dirname(fullDest), { recursive: true });
+  writeFileSync(fullDest, skillsBuf);
+}
