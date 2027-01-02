@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "verified_at": "2027-01-02",
   "python_version": "3.12.9",
-  "pytest_summary": "14 passed (Batch 1 + openBIM: 9 passed; Batch 2: 3 passed; Batch 3: 2 passed)",
+  "pytest_summary": "17 passed (Batch 1 + openBIM: 9; Batch 2: 3; Batch 3: 2; Advanced: 3)",
   "demos": [
     {
       "slug": "pynite-beam-demo",
@@ -234,6 +234,92 @@
         "layers": ["A-ANNO", "A-WALL"]
       },
       "note": "Clean offline round-trip with DXF R2010 (AC1024) header version preserved."
+    },
+    {
+      "slug": "pynite-portal-frame-demo",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "package": "pynitefea==3.4.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "2D Steel Portal Frame (Wind + Gravity Combos)",
+      "summary": "Analyzes a 12 m x 5 m pinned-base steel portal frame (HEB 260 columns, IPE 300 rafter) across ULS/SLS wind and gravity load combinations, checking global equilibrium and H/300 drift.",
+      "tested_functions": [
+        "FEModel3D.add_load_combo",
+        "FEModel3D.add_node_load",
+        "FEModel3D.add_member_dist_load",
+        "FEModel3D.analyze",
+        "Node3D.RxnFX",
+        "Node3D.RxnFY",
+        "Node3D.DX",
+        "Member3D.moment"
+      ],
+      "output": {
+        "frame_span_m": 12.0,
+        "eaves_height_m": 5.0,
+        "uls_wind_rxn_fx_sum_kn": -18.0,
+        "uls_wind_rxn_fy_sum_kn": 172.8,
+        "sls_eaves_sway_mm": 37.806,
+        "drift_limit_h300_mm": 16.67,
+        "drift_ok": false,
+        "eaves_moment_c1_uls_wind_kn_m": 104.43
+      },
+      "note": "Global equilibrium is exact (-18.0 kN horizontal, 172.8 kN vertical). SLS eaves sway (37.81 mm) exceeds H/300 (16.67 mm), flagging the pinned-base HEB 260 column as drift-governed."
+    },
+    {
+      "slug": "sectionproperties-ibeam-demo",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "package": "sectionproperties==3.11.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "IPE 300 Elastic, Plastic & Torsion vs EN 10034",
+      "summary": "Computes area, Ixx, elastic modulus (Zxx), plastic modulus (Sxx), shape factor, Saint-Venant torsion (J), and shear area for a nominal EN 10034 IPE 300 section.",
+      "tested_functions": [
+        "sectionproperties.pre.library.i_section",
+        "Section.calculate_geometric_properties",
+        "Section.calculate_plastic_properties",
+        "Section.calculate_warping_properties",
+        "Section.get_s",
+        "Section.get_j",
+        "Section.get_as"
+      ],
+      "output": {
+        "section": "IPE 300 (EN 10034)",
+        "area_mm2": 5387.1,
+        "ixx_mm4": 83667205.1,
+        "zxx_elastic_mm3": 557781.4,
+        "sxx_plastic_mm3": 629147.8,
+        "shape_factor_s_over_z": 1.128,
+        "torsion_j_mm4": 199179.9,
+        "shear_area_y_mm2": 2077.4
+      },
+      "note": "Matches EN 10034 published nominal values within <0.2% (A=5381 mm^2, Iyy=83.56e6 mm^4, Wel=557.1e3 mm^3, Wpl=628.4e3 mm^3)."
+    },
+    {
+      "slug": "compas-warren-truss-demo",
+      "tool_id": "compas",
+      "tool_name": "COMPAS",
+      "package": "compas==3.0.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Parametric 18 m Warren Roof Truss (COMPAS 3.0)",
+      "summary": "Generates an 18 m x 1.5 m, 6-bay Warren roof truss from parametric chord nodes in COMPAS 3.0 and computes total member steel length and span-to-depth ratio.",
+      "tested_functions": [
+        "compas.geometry.Point",
+        "compas.geometry.Line",
+        "Line.length"
+      ],
+      "output": {
+        "typology": "Warren Truss",
+        "span_m": 18.0,
+        "depth_m": 1.5,
+        "span_to_depth_ratio": 12.0,
+        "nodes": 13,
+        "members": 23,
+        "total_member_length_m": 58.46
+      },
+      "note": "Parametric topology verified deterministically: 6 bottom chords + 5 top chords + 12 diagonals = 23 members."
     }
   ]
 }

@@ -75,6 +75,75 @@
           "code": "from pygef import read_cpt\n\ncpt = read_cpt(Path(\"demo.gef\"))\nprint(\"Test ID:\", cpt.alias)\nprint(\"Rows:\", cpt.data.height)\nprint(\"Columns:\", cpt.data.columns)\nprint(\"Max qc (MPa):\", float(cpt.data[\"coneResistance\"].max()))"
         }
       ]
+    },
+    {
+      "slug": "pynite-portal-frame",
+      "title": "2D Steel Portal Frame with Wind & Gravity Combos",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "tested_with": "pynitefea 3.4.0 · Python 3.12.9 · 2027-01-02",
+      "demo_slug": "pynite-portal-frame-demo",
+      "skill_slug": "load-path-check",
+      "summary": "Model a 12 m x 5 m steel portal frame under separate dead and wind load cases, check global equilibrium, and screen SLS eaves drift against H/300.",
+      "install": "uv run --with pynitefea python3 portal_frame.py",
+      "steps": [
+        {
+          "heading": "1. Define frame nodes, supports, and sections",
+          "body": "Use HEB 260 columns and an IPE 300 rafter (kN, m units). Pin both bases and restrain out-of-plane translation/rotation for clean 2D portal behavior.",
+          "code": "from Pynite import FEModel3D\n\nspan, height = 12.0, 5.0\nmodel = FEModel3D()\nmodel.add_node(\"B1\", 0, 0, 0); model.add_node(\"E1\", 0, height, 0)\nmodel.add_node(\"E2\", span, height, 0); model.add_node(\"B2\", span, 0, 0)\nmodel.def_support(\"B1\", True, True, True, True, True, False)\nmodel.def_support(\"B2\", True, True, True, True, True, False)\nmodel.def_support(\"E1\", False, False, True, True, True, False)\nmodel.def_support(\"E2\", False, False, True, True, True, False)\nmodel.add_material(\"Steel\", E=210e6, G=81e6, nu=0.3, rho=78.5)\nmodel.add_section(\"HEB260\", A=1.184e-2, Iy=5.135e-5, Iz=1.492e-4, J=1.238e-6)\nmodel.add_section(\"IPE300\", A=5.381e-3, Iy=6.038e-6, Iz=8.356e-5, J=2.012e-7)\nmodel.add_member(\"C1\", \"B1\", \"E1\", \"Steel\", \"HEB260\")\nmodel.add_member(\"R1\", \"E1\", \"E2\", \"Steel\", \"IPE300\")\nmodel.add_member(\"C2\", \"B2\", \"E2\", \"Steel\", \"HEB260\")"
+        },
+        {
+          "heading": "2. Apply load cases, combos, and check equilibrium + drift",
+          "body": "Exact equilibrium: sum(RxnFX) = -18.0 kN, sum(RxnFY) = 172.8 kN. Lab result flags SLS eaves sway (37.81 mm) > H/300 (16.67 mm), showing the pinned frame is drift-governed.",
+          "code": "model.add_member_dist_load(\"R1\", \"Fy\", -12.0, -12.0, 0.0, span, case=\"D\")\nmodel.add_node_load(\"E1\", \"FX\", 18.0, case=\"W\")\nmodel.add_load_combo(\"ULS_Wind\", {\"D\": 1.2, \"W\": 1.0})\nmodel.add_load_combo(\"SLS_Wind\", {\"D\": 1.0, \"W\": 1.0})\nmodel.analyze()\nprint(\"SLS sway (mm):\", round(float(model.nodes[\"E1\"].DX[\"SLS_Wind\"]) * 1000, 3))\nprint(\"Eaves M (kN*m):\", round(float(model.members[\"C1\"].moment(\"Mz\", height, \"ULS_Wind\")), 2))"
+        }
+      ]
+    },
+    {
+      "slug": "sectionproperties-ipe300-plastic",
+      "title": "IPE 300 Plastic Modulus & Torsion vs EN 10034",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "tested_with": "sectionproperties 3.11.0 · Python 3.12.9 · 2027-01-02",
+      "demo_slug": "sectionproperties-ibeam-demo",
+      "skill_slug": "load-path-check",
+      "summary": "Mesh a nominal EN 10034 IPE 300 steel section, run elastic, plastic, and warping analyses, and verify Sxx, Zxx, shape factor, J, and shear area.",
+      "install": "uv run --with sectionproperties python3 ipe300.py",
+      "steps": [
+        {
+          "heading": "1. Mesh nominal IPE 300 geometry",
+          "body": "Include root fillets (r=15 mm, n_r=8) so calculated area and inertia match published European steel tables within <0.2%.",
+          "code": "from sectionproperties.pre.library import i_section\nfrom sectionproperties.analysis import Section\n\ngeom = i_section(d=300.0, b=150.0, t_f=10.7, t_w=7.1, r=15.0, n_r=8)\ngeom.create_mesh(mesh_sizes=[25.0])\nsec = Section(geometry=geom)"
+        },
+        {
+          "heading": "2. Run geometric, plastic, and warping solvers",
+          "body": "Lab output: A = 5,387.1 mm^2, Ixx = 83.67e6 mm^4, Zxx = 557.8e3 mm^3, Sxx = 629.1e3 mm^3 (shape factor 1.128), J = 199,179.9 mm^4, As_y = 2,077.4 mm^2.",
+          "code": "sec.calculate_geometric_properties()\nsec.calculate_plastic_properties()\nsec.calculate_warping_properties()\nzxx = float(min(sec.get_z()[0], sec.get_z()[1]))\nsxx = float(sec.get_s()[0])\nprint(\"Sxx/Zxx:\", round(sxx / zxx, 3))\nprint(\"J (mm^4):\", round(float(sec.get_j()), 1))\nprint(\"As_y (mm^2):\", round(float(sec.get_as()[1]), 1))"
+        }
+      ]
+    },
+    {
+      "slug": "compas-warren-truss",
+      "title": "Parametric 18 m Warren Roof Truss in COMPAS 3.0",
+      "tool_id": "compas",
+      "tool_name": "COMPAS",
+      "tested_with": "compas 3.0.0 · Python 3.12.9 · 2027-01-02",
+      "demo_slug": "compas-warren-truss-demo",
+      "skill_slug": "massing-feasibility",
+      "summary": "Generate a parametric 18 m x 1.5 m, 6-bay Warren roof truss using COMPAS 3.0 geometry primitives and compute member counts and total steel length.",
+      "install": "uv run --with compas python3 warren_truss.py",
+      "steps": [
+        {
+          "heading": "1. Generate staggered chord nodes",
+          "body": "Place 7 bottom-chord nodes on 3 m bays and 6 offset top-chord nodes at z = 1.5 m (span-to-depth ratio L/d = 12).",
+          "code": "from compas.geometry import Line, Point\n\nspan, depth, bays = 18.0, 1.5, 6\nbay = span / bays\nbottom = [Point(i * bay, 0.0, 0.0) for i in range(bays + 1)]\ntop = [Point((i + 0.5) * bay, 0.0, depth) for i in range(bays)]"
+        },
+        {
+          "heading": "2. Connect chords & diagonals and sum steel length",
+          "body": "Lab output: 13 nodes, 23 members (6 bottom + 5 top + 12 diagonals), total member length = 58.46 m.",
+          "code": "members = [Line(bottom[i], bottom[i + 1]) for i in range(bays)]\nmembers += [Line(top[i], top[i + 1]) for i in range(bays - 1)]\nfor i in range(bays):\n    members += [Line(bottom[i], top[i]), Line(top[i], bottom[i + 1])]\nprint(\"Members:\", len(members), \"Total length (m):\", round(sum(m.length for m in members), 2))"
+        }
+      ]
     }
   ]
 }

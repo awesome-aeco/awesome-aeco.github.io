@@ -16,7 +16,9 @@ interface Props {
 const { demo } = Astro.props;
 const { verified_at, python_version } = loadDemos();
 const path = `/demos/${demo.slug}/`;
-const title = `${demo.tool_name} Demo — ${demo.status === 'passed' ? 'Verified' : 'Check'} | Awesome AECO`;
+const baseTitle = demo.title;
+const title =
+  baseTitle.length <= 54 ? `${baseTitle} | Awesome AECO` : `${baseTitle.slice(0, 51).trimEnd()}… | Awesome AECO`;
 const description = demo.summary.slice(0, 158);
 
 const techArticleSchema = {
