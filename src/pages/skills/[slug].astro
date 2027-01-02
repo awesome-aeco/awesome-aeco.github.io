@@ -57,6 +57,13 @@ const relatedGuides: Record<string, { href: string; label: string }> = {
 };
 const guide = relatedGuides[skill.slug];
 
+const verifiedSkills: Record<string, string> = {
+  'ifcopenshell-python': 'Tested 2027-01-02 · ifcopenshell 0.9.0.post1',
+  'validate-ifc-with-ids': 'Tested 2027-01-02 · ifctester 0.9.0',
+  'bcf-issue-workflows': 'Tested 2027-01-02 · bcf-client 0.9.0',
+};
+const verifiedBadge = verifiedSkills[skill.slug];
+
 const techArticleSchema = {
   '@context': 'https://schema.org',
   '@type': 'TechArticle',
@@ -92,6 +99,7 @@ const techArticleSchema = {
           {skill.privacy_tier}
         </span>
         {skill.diagnostic_dag_stage && <> · DAG stage: <code>{skill.diagnostic_dag_stage}</code></>}
+        {verifiedBadge && <> · <span class="pill">{verifiedBadge}</span></>}
         {generatedAt && <> · Manifest updated <time datetime={generatedAt}>{generatedAt}</time></>}
       </p>
     </div>
