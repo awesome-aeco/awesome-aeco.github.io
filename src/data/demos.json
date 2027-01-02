@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "verified_at": "2027-01-02",
   "python_version": "3.12.9",
-  "pytest_summary": "23 verified checks across 16 demos, integrations & comparisons",
+  "pytest_summary": "26 verified checks across 19 demos, integrations & comparisons",
   "demos": [
     {
       "slug": "pynite-beam-demo",
@@ -482,6 +482,80 @@
         ]
       },
       "note": "IFC4 STEP produced the smallest file (638 B), openskp achieved the fastest round-trip (2.42 ms), and DXF R2010 carried the largest header overhead (15,408 B)."
+    },
+    {
+      "slug": "integration-compas-to-ezdxf",
+      "tool_id": "compas",
+      "tool_name": "COMPAS",
+      "package": "compas==3.0.0 + ezdxf==1.4.5",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Integration: COMPAS Warren Truss to Layered DXF",
+      "summary": "Projects an 18 m x 1.5 m parametric Warren roof truss from COMPAS 3.0 onto layered DXF R2010 fabrication sheets (S-CHORD-BOT, S-CHORD-TOP, S-DIAG) via ezdxf.",
+      "tested_functions": [
+        "compas.geometry.Point",
+        "compas.geometry.Line",
+        "ezdxf.new",
+        "Modelspace.add_line",
+        "ezdxf.readfile"
+      ],
+      "output": {
+        "pipeline": "COMPAS 3.0 -> ezdxf",
+        "total_members": 23,
+        "counts_by_layer": { "S-CHORD-BOT": 6, "S-CHORD-TOP": 5, "S-DIAG": 12 },
+        "dxf_bytes": 18280,
+        "total_steel_length_m": 58.46
+      },
+      "note": "Clean parametric-to-CAD handoff preserving member roles on distinct color-coded DXF layers."
+    },
+    {
+      "slug": "integration-pygef-to-pynite",
+      "tool_id": "pygef",
+      "tool_name": "pygef",
+      "package": "pygef==0.14.2 + pynitefea==3.4.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Integration: pygef CPT Bearing to Pynite Footing Check",
+      "summary": "Parses a synthetic CPT sounding in pygef, estimates an illustrative allowable bearing pressure, and screens a Pynite column reaction on a 1 m x 1 m pad footing.",
+      "tested_functions": [
+        "pygef.read_cpt",
+        "FEModel3D.add_member_dist_load",
+        "FEModel3D.analyze",
+        "Node3D.RxnFY"
+      ],
+      "output": {
+        "pipeline": "pygef -> Pynite",
+        "qc_avg_mpa": 7.0,
+        "q_allow_illustrative_kpa": 175.0,
+        "column_reaction_kn": 60.0,
+        "q_applied_kpa": 60.0,
+        "utilization_ratio": 0.343,
+        "bearing_ok": true
+      },
+      "note": "Conceptual workflow demonstration only (1/40 rule-of-thumb); NOT for geotechnical foundation design."
+    },
+    {
+      "slug": "comparison-beam-solvers",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "package": "pynitefea==3.4.0 + sectionproperties==3.11.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Comparison: Euler-Bernoulli vs Timoshenko vs Pynite",
+      "summary": "Compares midspan deflection of an EN 10034 IPE 300 beam across L/d = 6, 12, and 20 using Euler-Bernoulli, shear-deformable Timoshenko (using sectionproperties As_y), and Pynite.",
+      "tested_functions": [
+        "FEModel3D.analyze",
+        "Member3D.deflection"
+      ],
+      "output": {
+        "benchmark": "IPE 300 Deflection: Euler-Bernoulli vs Timoshenko vs Pynite",
+        "runs": [
+          { "l_over_d": 6, "span_m": 1.8, "euler_bernoulli_mm": 0.078, "timoshenko_mm": 0.102, "pynite_mm": 0.078, "shear_share_pct": 23.6 },
+          { "l_over_d": 12, "span_m": 3.6, "euler_bernoulli_mm": 1.246, "timoshenko_mm": 1.343, "pynite_mm": 1.246, "shear_share_pct": 7.17 },
+          { "l_over_d": 20, "span_m": 6.0, "euler_bernoulli_mm": 9.617, "timoshenko_mm": 9.884, "pynite_mm": 9.617, "shear_share_pct": 2.71 }
+        ]
+      },
+      "note": "Pynite matches Euler-Bernoulli exactly across all spans. Shear accounts for 23.6% of total deflection at L/d=6, dropping to 2.71% at L/d=20."
     }
   ]
 }

@@ -213,6 +213,47 @@
           "code": "import ifcopenshell.util.element\n\nfor idx, wall in enumerate(model.by_type(\"IfcWall\")):\n    rating = ifcopenshell.util.element.get_psets(wall).get(\"Pset_WallCommon\", {}).get(\"FireRating\")\n    layer = \"A-ANNO-FIRE-OK\" if rating else \"A-ANNO-FIRE-MISSING\"\n    label = f\"{wall.Name} [{wall.GlobalId[:8]}]: {rating or 'MISSING'}\"\n    msp.add_text(label, dxfattribs={\"layer\": layer, \"height\": 0.25}).set_placement((0.0, idx * 1.0))\ndoc.saveas(\"fire_audit.dxf\")"
         }
       ]
+    },
+    {
+      "slug": "compas-truss-to-dxf",
+      "title": "COMPAS 3.0 Warren Truss to Layered DXF",
+      "tool_id": "compas",
+      "tool_name": "COMPAS",
+      "tested_with": "compas 3.0.0 + ezdxf 1.4.5 · 2027-01-02",
+      "demo_slug": "integration-compas-to-ezdxf",
+      "skill_slug": "massing-feasibility",
+      "summary": "Generate a parametric 18 m Warren roof truss in COMPAS 3.0 and export bottom chords, top chords, and diagonals onto separate color-coded DXF R2010 layers.",
+      "install": "uv run --with compas --with ezdxf python3 truss_to_dxf.py",
+      "steps": [
+        {
+          "heading": "1. Classify truss members by structural role",
+          "body": "Tag each Line segment with S-CHORD-BOT (6), S-CHORD-TOP (5), or S-DIAG (12) so downstream CAD/steel detailers can style and takeoff groups cleanly.",
+          "code": "from compas.geometry import Line, Point\n\nspan, depth, bays = 18.0, 1.5, 6\nbay = span / bays\nbottom = [Point(i * bay, 0, 0) for i in range(bays + 1)]\ntop = [Point((i + 0.5) * bay, 0, depth) for i in range(bays)]\nclassified = [(\"S-CHORD-BOT\", Line(bottom[i], bottom[i + 1])) for i in range(bays)]\nclassified += [(\"S-CHORD-TOP\", Line(top[i], top[i + 1])) for i in range(bays - 1)]\nfor i in range(bays):\n    classified += [(\"S-DIAG\", Line(bottom[i], top[i])), (\"S-DIAG\", Line(top[i], bottom[i + 1]))]"
+        },
+        {
+          "heading": "2. Project X-Z elevation into 2D DXF layers",
+          "body": "Lab output: 23 lines in an 18,280-byte DXF R2010 file totaling 58.46 m of member length.",
+          "code": "import ezdxf\n\ndoc = ezdxf.new(\"R2010\")\ndoc.layers.add(\"S-CHORD-BOT\", color=1)\ndoc.layers.add(\"S-CHORD-TOP\", color=5)\ndoc.layers.add(\"S-DIAG\", color=3)\nmsp = doc.modelspace()\nfor layer, line in classified:\n    msp.add_line((line.start.x, line.start.z), (line.end.x, line.end.z), dxfattribs={\"layer\": layer})\ndoc.saveas(\"warren_truss.dxf\")"
+        }
+      ]
+    },
+    {
+      "slug": "euler-bernoulli-vs-timoshenko",
+      "title": "Deep vs Slender Beams: Shear Deflection Check",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "tested_with": "pynitefea 3.4.0 + sectionproperties 3.11.0 · 2027-01-02",
+      "demo_slug": "comparison-beam-solvers",
+      "skill_slug": "load-path-check",
+      "summary": "Compare Euler-Bernoulli, Timoshenko (using sectionproperties shear area As_y), and Pynite deflection across L/d = 6, 12, and 20 for an IPE 300 steel beam.",
+      "install": "uv run --with pynitefea python3 comparison_beam_solvers.py",
+      "steps": [
+        {
+          "heading": "1. Add the shear-deformation term wL^2/(8*G*As_y)",
+          "body": "Standard Euler-Bernoulli beam elements omit transverse shear deformation. At L/d = 6, shear contributes 23.6% of total deflection on an IPE 300.",
+          "code": "d, e_kpa, g_kpa, iz_m4, as_y, udl = 0.3, 210e6, 81e6, 8.356e-5, 2.0774e-3, 10.0\nfor ratio in (6, 12, 20):\n    span = d * ratio\n    eb = (5 * udl * span**4) / (384 * e_kpa * iz_m4) * 1000\n    shear = (udl * span**2) / (8 * g_kpa * as_y) * 1000\n    print(f\"L/d={ratio}: EB={eb:.3f} mm, Timo={eb + shear:.3f} mm, shear={shear/(eb+shear)*100:.1f}%\")"
+        }
+      ]
     }
   ]
 }
