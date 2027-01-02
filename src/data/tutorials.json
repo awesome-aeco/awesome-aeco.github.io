@@ -295,6 +295,46 @@
           "code": "from sectionproperties.pre.library import i_section, rectangular_hollow_section, rectangular_section\nfrom sectionproperties.analysis import Section\n\nfor name, g in [\n    (\"Solid\", rectangular_section(d=73.4, b=73.4)),\n    (\"RHS\", rectangular_hollow_section(d=200.0, b=100.0, t=10.0, r_out=15.0, n_r=6)),\n    (\"IPE300\", i_section(d=300.0, b=150.0, t_f=10.7, t_w=7.1, r=15.0, n_r=8)),\n]:\n    g.create_mesh(mesh_sizes=[50.0])\n    s = Section(geometry=g)\n    s.calculate_geometric_properties()\n    print(name, round(float(s.get_area()), 1), round(float(s.get_ic()[0]), 1))"
         }
       ]
+    },
+    {
+      "slug": "edubeam-timoshenko-vs-pynite",
+      "title": "EduBeam Timoshenko (TS) vs Pynite (Python)",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "tested_with": "@edubeam/fem 0.4.0 + sectionproperties 3.11.0 · 2027-01-02",
+      "demo_slug": "edubeam-timoshenko-vs-pynite",
+      "skill_slug": "load-path-check",
+      "summary": "Feed sectionproperties shear factor k = As_y / A into @edubeam/fem (EduBeam's TypeScript Timoshenko solver) and compare against closed-form Timoshenko and Pynite.",
+      "install": "npm install @edubeam/fem && node js/edubeam_timoshenko_vs_pynite.mjs",
+      "steps": [
+        {
+          "heading": "1. Configure an EN 10034 IPE 300 Timoshenko beam in TypeScript",
+          "body": "Use SI units (m, N, Pa). Note: @edubeam/fem takes major-axis inertia as iy, and computeGlobalDefl(lc, nDiv) takes the number of subdivisions (2 -> [start, midspan, end]).",
+          "code": "import { DofID, LinearStaticSolver } from \"@edubeam/fem\";\n\nconst solver = new LinearStaticSolver();\nconst { domain } = solver;\ndomain.createMaterial(1, { e: 210e9, g: 81e9, alpha: 1.2e-5, d: 7850 });\ndomain.createCrossSection(1, { a: 5.3871e-3, iy: 8.3667e-5, iz: 6.038e-6, dyz: 0, h: 0.3, k: 0.38562, j: 1.992e-7 });\ndomain.createNode(\"a\", [0, 0, 0], [DofID.Dx, DofID.Dz]);\ndomain.createNode(\"b\", [1.8, 0, 0], [DofID.Dz]);\ndomain.createBeam2D(\"1\", [\"a\", \"b\"], 1, 1);\nconst lc = solver.loadCases[0];\nlc.createBeamElementUniformEdgeLoad(\"1\", [0, 10_000], true);\nsolver.solve();\nconsole.log(Math.abs(domain.elements.get(\"1\").computeGlobalDefl(lc, 2).w[1]) * 1000);"
+        },
+        {
+          "heading": "2. Compare against closed-form Timoshenko & Euler-Bernoulli",
+          "body": "Lab output matches closed-form Timoshenko with 0.0% error across all spans: L/d=6 (0.102 mm vs 0.078 mm EB), L/d=12 (1.341 mm vs 1.245 mm EB), L/d=20 (9.872 mm vs 9.604 mm EB)."
+        }
+      ]
+    },
+    {
+      "slug": "edubeam-modal-frequency",
+      "title": "Modal Frequency in Node.js with @edubeam/fem",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "tested_with": "@edubeam/fem 0.4.0 (ModalSolver) · 2027-01-02",
+      "demo_slug": "edubeam-modal-frequency",
+      "skill_slug": "load-path-check",
+      "summary": "Calculate the fundamental natural frequency (Hz) of a 6 m IPE 300 steel beam under self-weight mass using EduBeam's ModalSolver in Node.js.",
+      "install": "npm install @edubeam/fem && node js/edubeam_modal_frequency.mjs",
+      "steps": [
+        {
+          "heading": "1. Subdivide the beam and assign distributed mass",
+          "body": "Place explicit beam mass (42.2 kg/m for EN 10034 IPE 300) across 6 elements; ModalSolver ignores material density unless placed via createBeamMass/createNodalMass.",
+          "code": "import { DofID, ModalSolver } from \"@edubeam/fem\";\n\nconst modal = new ModalSolver();\nconst { domain } = modal;\ndomain.createMaterial(1, { e: 210e9, g: 81e9, alpha: 1.2e-5, d: 7850 });\ndomain.createCrossSection(1, { a: 5.381e-3, iy: 8.356e-5, iz: 6.038e-6, dyz: 0, h: 0.3, k: 0.386, j: 2.012e-7 });\nfor (let i = 0; i <= 6; i++) domain.createNode(`n${i}`, [i, 0, 0], i === 0 ? [DofID.Dx, DofID.Dz] : i === 6 ? [DofID.Dz] : []);\nfor (let i = 0; i < 6; i++) {\n  domain.createBeam2D(`e${i + 1}`, [`n${i}`, `n${i + 1}`], 1, 1);\n  modal.loadCases[0].createBeamMass(`e${i + 1}`, 42.2);\n}\nmodal.solve();\nconsole.log(\"f1 (Hz):\", modal.modes[0].frequency.toFixed(3));"
+        }
+      ]
     }
   ]
 }

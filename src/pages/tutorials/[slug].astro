@@ -83,7 +83,7 @@ const articleSchema = {
         <>
           <h2>{step.heading}</h2>
           <p>{step.body}</p>
-          <pre><code>{step.code}</code></pre>
+          {step.code && <pre><code>{step.code}</code></pre>}
         </>
       ))}
     </div>

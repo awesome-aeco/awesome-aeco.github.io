@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "verified_at": "2027-01-02",
   "python_version": "3.12.9",
-  "pytest_summary": "29 verified checks across 22 demos, integrations & comparisons",
+  "pytest_summary": "31 verified checks across 24 demos, integrations & comparisons (Python + TypeScript)",
   "demos": [
     {
       "slug": "pynite-beam-demo",
@@ -633,6 +633,57 @@
         ]
       },
       "note": "At equal steel mass, IPE 300 delivers 34.6x the bending stiffness (Ixx) and 8.5x the section modulus (Zxx) of a solid square bar."
+    },
+    {
+      "slug": "edubeam-timoshenko-vs-pynite",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "package": "@edubeam/fem 0.4.0 (TS) + pynitefea 3.4.0 + sectionproperties 3.11.0",
+      "license": "GPL-3.0 + MIT",
+      "status": "passed",
+      "title": "Comparison: EduBeam Timoshenko (TS) vs Pynite (Py)",
+      "summary": "Cross-language solver benchmark using sectionproperties shear factor k=0.38562: @edubeam/fem 0.4.0 (TypeScript Timoshenko) vs closed-form Timoshenko vs Euler-Bernoulli/Pynite across L/d=6, 12, 20.",
+      "tested_functions": [
+        "LinearStaticSolver.solve",
+        "Domain.createCrossSection",
+        "Beam2D.computeGlobalDefl",
+        "Beam2D.computeBendingMomentAt"
+      ],
+      "output": {
+        "benchmark": "@edubeam/fem 0.4.0 (Timoshenko) vs Closed-Form & Pynite",
+        "shear_factor_k": 0.38562,
+        "runs": [
+          { "l_over_d": 6, "span_m": 1.8, "edubeam_timoshenko_mm": 0.102, "closed_form_timoshenko_mm": 0.102, "euler_bernoulli_mm": 0.078, "edubeam_vs_timo_err_pct": 0, "midspan_moment_kn_m": 4.05 },
+          { "l_over_d": 12, "span_m": 3.6, "edubeam_timoshenko_mm": 1.341, "closed_form_timoshenko_mm": 1.341, "euler_bernoulli_mm": 1.245, "edubeam_vs_timo_err_pct": 0, "midspan_moment_kn_m": 16.2 },
+          { "l_over_d": 20, "span_m": 6.0, "edubeam_timoshenko_mm": 9.872, "closed_form_timoshenko_mm": 9.872, "euler_bernoulli_mm": 9.604, "edubeam_vs_timo_err_pct": 0, "midspan_moment_kn_m": 45.0 }
+        ]
+      },
+      "note": "Exact 0.000% error between @edubeam/fem 0.4.0 and closed-form Timoshenko theory across all three spans (L/d = 6, 12, 20)."
+    },
+    {
+      "slug": "edubeam-modal-frequency",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "package": "@edubeam/fem 0.4.0 (ModalSolver, Node.js)",
+      "license": "GPL-3.0",
+      "status": "passed",
+      "title": "EduBeam ModalSolver: 6 m IPE 300 Natural Frequency",
+      "summary": "Computes the fundamental natural frequency (f1) of a simply supported 6 m EN 10034 IPE 300 beam (42.2 kg/m) using @edubeam/fem ModalSolver in Node.js vs exact analytical formula.",
+      "tested_functions": [
+        "ModalSolver.solve",
+        "LoadCase.createBeamMass",
+        "ModalSolver.modes"
+      ],
+      "output": {
+        "demo": "EduBeam ModalSolver: 6 m IPE 300 Fundamental Frequency",
+        "span_m": 6,
+        "mass_kg_m": 42.2,
+        "elements": 6,
+        "f1_edubeam_hz": 27.753,
+        "f1_analytical_eb_hz": 28.136,
+        "diff_pct": 1.36
+      },
+      "note": "Timoshenko shear flexibility slightly lowers the fundamental frequency vs Euler-Bernoulli (27.753 Hz vs 28.136 Hz, 1.36% diff)."
     }
   ]
 }
