@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "verified_at": "2027-01-02",
   "python_version": "3.12.9",
-  "pytest_summary": "12 passed (Batch 1 + openBIM: 9 passed in 8.68s; Batch 2: 3 passed in 0.89s)",
+  "pytest_summary": "14 passed (Batch 1 + openBIM: 9 passed; Batch 2: 3 passed; Batch 3: 2 passed)",
   "demos": [
     {
       "slug": "pynite-beam-demo",
@@ -184,6 +184,56 @@
         "has_rust_bridge": true
       },
       "note": "Clean offline install and import on Python 3.12 with all core Building-as-Code APIs present."
+    },
+    {
+      "slug": "openskp-slab-demo",
+      "tool_id": "openskp",
+      "tool_name": "openskp",
+      "package": "openskp==1.11.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Create & Reload a SketchUp (.skp) Slab Face",
+      "summary": "Creates a SketchUp .skp file with a typed layer handle and 6 m x 4 m slab face using openskp 1.11.0, saves to disk, and reloads via open_existing.",
+      "tested_functions": [
+        "openskp.create",
+        "SkpBuilder.add_layer",
+        "SkpBuilder.add_face",
+        "SkpBuilder.save",
+        "openskp.open_existing"
+      ],
+      "output": {
+        "version": "1.11.0",
+        "skp_created": true,
+        "skp_bytes": 6507,
+        "opened_ok": true
+      },
+      "note": "Safety note: add_face() requires the typed handle returned by builder.add_layer(), preventing invalid string layer references."
+    },
+    {
+      "slug": "ezdxf-room-plan-demo",
+      "tool_id": "ezdxf",
+      "tool_name": "ezdxf",
+      "package": "ezdxf==1.4.5",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Create & Audit a DXF R2010 Room Plan",
+      "summary": "Generates a closed 6 m x 4 m wall polyline and text label across A-WALL and A-ANNO layers in DXF R2010 format, saves to disk, and reloads to verify entities.",
+      "tested_functions": [
+        "ezdxf.new",
+        "Drawing.layers.add",
+        "Modelspace.add_lwpolyline",
+        "Modelspace.add_text",
+        "Drawing.saveas",
+        "ezdxf.readfile"
+      ],
+      "output": {
+        "version": "1.4.5",
+        "dxf_version": "AC1024",
+        "dxf_bytes": 15831,
+        "entity_count": 2,
+        "layers": ["A-ANNO", "A-WALL"]
+      },
+      "note": "Clean offline round-trip with DXF R2010 (AC1024) header version preserved."
     }
   ]
 }

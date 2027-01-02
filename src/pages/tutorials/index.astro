@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL, ORG_ID } from '../../lib/seo';
+import data from '../../data/tutorials.json';
+
+const path = '/tutorials/';
+const title = 'Open-Source AECO Python Tutorials | Awesome AECO';
+const description = `${data.tutorials.length} step-by-step, lab-tested Python tutorials for open-source AECO libraries (Pynite, sectionproperties, pygef) with verified output.`;
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${SITE_URL}${path}#page`,
+  name: 'Awesome AECO Tutorials',
+  description,
+  url: `${SITE_URL}${path}`,
+  dateModified: data.verified_at,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+  publisher: { '@id': ORG_ID },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[collectionSchema]}
+  breadcrumbs={[{ name: 'Tutorials' }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>Open-Source AECO Tutorials</h1>
+      <p>
+        Hands-on, first-steps tutorials backed by executable tests in
+        <a href="https://github.com/awesome-aeco/awesome-aeco-lab" rel="noopener noreferrer">awesome-aeco-lab</a>.
+        Every tutorial links to its matching tool page, lab demo log, and Agent Skill.
+      </p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        Verified <time datetime={data.verified_at}>{data.verified_at}</time>.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Tutorial</th>
+              <th scope="col">Tool</th>
+              <th scope="col">Tested With</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.tutorials.map((t) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/tutorials/${t.slug}/`}>{t.title}</a>
+                  <span style="display:block;font-weight:400;font-size:0.8rem;color:var(--text-muted);margin-block-start:0.25rem;">
+                    {t.summary}
+                  </span>
+                </th>
+                <td><a href={`/tools/${t.tool_id}/`}>{t.tool_name}</a></td>
+                <td><code>{t.tested_with}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

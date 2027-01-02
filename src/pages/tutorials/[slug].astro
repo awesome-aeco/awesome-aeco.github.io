@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL, ORG_ID } from '../../lib/seo';
+import data from '../../data/tutorials.json';
+
+interface TutorialStep {
+  heading: string;
+  body: string;
+  code: string;
+}
+
+interface TutorialEntry {
+  slug: string;
+  title: string;
+  tool_id: string;
+  tool_name: string;
+  tested_with: string;
+  demo_slug: string;
+  skill_slug: string;
+  summary: string;
+  install: string;
+  steps: TutorialStep[];
+}
+
+export function getStaticPaths() {
+  return (data.tutorials as TutorialEntry[]).map((tutorial) => ({
+    params: { slug: tutorial.slug },
+    props: { tutorial },
+  }));
+}
+
+interface Props {
+  tutorial: TutorialEntry;
+}
+
+const { tutorial } = Astro.props;
+const path = `/tutorials/${tutorial.slug}/`;
+const pageTitle = `${tutorial.title} | Awesome AECO`;
+const description = tutorial.summary.slice(0, 158);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  '@id': `${SITE_URL}${path}#article`,
+  headline: tutorial.title,
+  description: tutorial.summary,
+  url: `${SITE_URL}${path}`,
+  dateModified: data.verified_at,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+  publisher: { '@id': ORG_ID },
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[articleSchema]}
+  breadcrumbs={[{ name: 'Tutorials', path: '/tutorials/' }, { name: tutorial.tool_name }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1>{tutorial.title}</h1>
+      <p>{tutorial.summary}</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        <span class="pill">{tutorial.tested_with}</span>
+      </p>
+      <p class="cta-row" style="margin-block-start: 1rem;">
+        <a class="btn btn-primary btn-sm" href={`/tools/${tutorial.tool_id}/`}>{tutorial.tool_name} tool page</a>
+        <a class="btn btn-secondary btn-sm" href={`/demos/${tutorial.demo_slug}/`}>Verified lab demo</a>
+        <a class="btn btn-secondary btn-sm" href={`/skills/${tutorial.skill_slug}/`}>Related Agent Skill</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2>Run command</h2>
+      <pre><code>{tutorial.install}</code></pre>
+
+      {tutorial.steps.map((step) => (
+        <>
+          <h2>{step.heading}</h2>
+          <p>{step.body}</p>
+          <pre><code>{step.code}</code></pre>
+        </>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

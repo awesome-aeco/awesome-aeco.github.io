@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "verified_at": "2027-01-02",
+  "tutorials": [
+    {
+      "slug": "pynite-beam-analysis",
+      "title": "First Steps with Pynite: Analyze a Steel Beam in Python",
+      "tool_id": "pynite",
+      "tool_name": "Pynite",
+      "tested_with": "pynitefea 3.4.0 · Python 3.12.9 · 2027-01-02",
+      "demo_slug": "pynite-beam-demo",
+      "skill_slug": "load-path-check",
+      "summary": "Build and solve a simply supported 6 m IPE300 steel beam under 10 kN/m uniform load in Pynite, then verify support reactions and midspan moment against textbook beam formulas.",
+      "install": "uv run --with pynitefea python3 beam_demo.py",
+      "steps": [
+        {
+          "heading": "1. Create the 3D model and pin-roller supports",
+          "body": "Instantiate FEModel3D, add two nodes 6.0 m apart along X, and restrain translation plus twist at N1 so the 3D solver stays stable.",
+          "code": "from Pynite import FEModel3D\n\nmodel = FEModel3D()\nmodel.add_node(\"N1\", 0.0, 0.0, 0.0)\nmodel.add_node(\"N2\", 6.0, 0.0, 0.0)\nmodel.def_support(\"N1\", True, True, True, True, False, False)\nmodel.def_support(\"N2\", False, True, True, False, False, False)"
+        },
+        {
+          "heading": "2. Define steel material, IPE300 section, and uniform load",
+          "body": "Keep units strictly consistent (kN and m below), add member B1, and apply a -10 kN/m downward distributed load along the full span.",
+          "code": "model.add_material(\"Steel\", E=210e6, G=81e6, nu=0.3, rho=78.5)\nmodel.add_section(\"IPE300\", A=5.38e-3, Iy=6.04e-6, Iz=8.36e-5, J=2.01e-7)\nmodel.add_member(\"B1\", \"N1\", \"N2\", \"Steel\", \"IPE300\")\nmodel.add_member_dist_load(\"B1\", \"Fy\", -10.0, -10.0, 0.0, 6.0)"
+        },
+        {
+          "heading": "3. Run analysis and verify against analytical checks",
+          "body": "Expected: R1 = R2 = wL/2 = 30.0 kN, |M_mid| = wL^2/8 = 45.0 kN*m. Actual lab output: R1 = 30.0 kN, R2 = 30.0 kN, M_mid = -45.0 kN*m, deflection = -9.612 mm.",
+          "code": "model.analyze()\nprint(\"R1 (kN):\", round(float(model.nodes[\"N1\"].RxnFY[\"Combo 1\"]), 3))\nprint(\"R2 (kN):\", round(float(model.nodes[\"N2\"].RxnFY[\"Combo 1\"]), 3))\nprint(\"M_mid (kN*m):\", round(float(model.members[\"B1\"].moment(\"Mz\", 3.0, \"Combo 1\")), 3))\nprint(\"d_mid (mm):\", round(float(model.members[\"B1\"].deflection(\"dy\", 3.0, \"Combo 1\")) * 1000, 3))"
+        }
+      ]
+    },
+    {
+      "slug": "sectionproperties-cross-section",
+      "title": "First Steps with sectionproperties: Area, Ixx & Zxx",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "tested_with": "sectionproperties 3.11.0 · Python 3.12.9 · 2027-01-02",
+      "demo_slug": "sectionproperties-rect-demo",
+      "skill_slug": "load-path-check",
+      "summary": "Mesh a 200 x 400 mm rectangular cross-section with sectionproperties and verify area, second moment of area (Ixx), and elastic section modulus (Zxx).",
+      "install": "uv run --with sectionproperties python3 rect_section.py",
+      "steps": [
+        {
+          "heading": "1. Define geometry and generate mesh",
+          "body": "Use the built-in rectangular_section helper with depth d = 400 mm and width b = 200 mm, then generate a triangular mesh.",
+          "code": "from sectionproperties.analysis import Section\nfrom sectionproperties.pre.library import rectangular_section\n\ngeom = rectangular_section(d=400.0, b=200.0)\ngeom.create_mesh(mesh_sizes=[500.0])"
+        },
+        {
+          "heading": "2. Calculate and verify geometric properties",
+          "body": "Lab output matches exact closed-form equations: A = 80,000.0 mm^2, Ixx = 1,066,666,666.7 mm^4, Zxx = 5,333,333.3 mm^3.",
+          "code": "sec = Section(geometry=geom)\nsec.calculate_geometric_properties()\nixx, _, _ = sec.get_ic()\nzxx_pos, zxx_neg, _, _ = sec.get_z()\nprint(\"A (mm^2):\", round(float(sec.get_area()), 1))\nprint(\"Ixx (mm^4):\", round(float(ixx), 1))\nprint(\"Zxx (mm^3):\", round(float(min(zxx_pos, zxx_neg)), 1))"
+        }
+      ]
+    },
+    {
+      "slug": "pygef-cpt-parsing",
+      "title": "First Steps with pygef: Parse a CPT (GEF) File",
+      "tool_id": "pygef",
+      "tool_name": "pygef",
+      "tested_with": "pygef 0.14.2 · Python 3.12.9 · 2027-01-02",
+      "demo_slug": "pygef-cpt-demo",
+      "skill_slug": "site-climate-analysis",
+      "summary": "Read a Cone Penetration Test (CPT) GEF file offline with pygef into a Polars DataFrame and inspect auto-computed depth offset and friction ratio columns.",
+      "install": "uv run --with pygef python3 cpt_demo.py",
+      "steps": [
+        {
+          "heading": "1. Prepare a minimal GEF CPT file",
+          "body": "Store standard GEF headers (#GEFID, #COLUMNINFO, #REPORTCODE, #XYID, #ZID, #LASTSCAN, #EOH=) followed by depth, cone resistance, sleeve friction, and ratio rows.",
+          "code": "from pathlib import Path\n\nPath(\"demo.gef\").write_text(\"\"\"#GEFID= 1, 0, 0\n#COLUMN= 4\n#COLUMNINFO= 1, m, penetration length, 1\n#COLUMNINFO= 2, MPa, cone resistance, 2\n#COLUMNINFO= 3, MPa, friction resistance, 3\n#COLUMNINFO= 4, -, friction ratio, 4\n#REPORTCODE= GEF-CPT-Report, 1, 1, 0\n#TESTID= DEMO-CPT-01\n#XYID= 31207, 150000.0, 450000.0\n#ZID= 31000, 1.50\n#LASTSCAN= 4\n#EOH=\n0.00 1.20 0.015 1.25\n0.50 3.40 0.045 1.32\n1.00 6.80 0.080 1.18\n1.50 9.50 0.110 1.16\n\"\"\", encoding=\"utf-8\")"
+        },
+        {
+          "heading": "2. Parse with read_cpt and inspect Polars output",
+          "body": "pygef parses the file into a Polars DataFrame and derives depthOffset and frictionRatioComputed automatically. Lab output: 4 rows, peak coneResistance = 9.5 MPa.",
+          "code": "from pygef import read_cpt\n\ncpt = read_cpt(Path(\"demo.gef\"))\nprint(\"Test ID:\", cpt.alias)\nprint(\"Rows:\", cpt.data.height)\nprint(\"Columns:\", cpt.data.columns)\nprint(\"Max qc (MPa):\", float(cpt.data[\"coneResistance\"].max()))"
+        }
+      ]
+    }
+  ]
+}
