@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "verified_at": "2027-01-02",
   "python_version": "3.12.9",
-  "pytest_summary": "9 passed in 8.68s",
+  "pytest_summary": "12 passed (Batch 1 + openBIM: 9 passed in 8.68s; Batch 2: 3 passed in 0.89s)",
   "demos": [
     {
       "slug": "pynite-beam-demo",
@@ -95,18 +95,95 @@
       "slug": "geolysis-python312-check",
       "tool_id": "geolysis",
       "tool_name": "geolysis",
-      "package": "geolysis (latest on PyPI as of 2027-01-02)",
+      "package": "geolysis==0.24.1 (PyPI)",
       "license": "MIT",
       "status": "issue_found",
       "title": "Import Compatibility Check on Python 3.12",
-      "summary": "Automated lab import test attempting to load geolysis on Python 3.12 via uv run.",
+      "summary": "Automated lab import test attempting to load PyPI geolysis 0.24.1 on Python 3.12 via uv run.",
       "tested_functions": [
         "import geolysis"
       ],
       "output": {
         "error": "TypeError: DependsOn.__init__() got an unexpected keyword argument 'shape' (geolysis/foundation.py:411)"
       },
-      "note": "Upstream dependency incompatibility observed on Python 3.12 on 2027-01-02. Pin an older dependency version or check upstream issues before using in production."
+      "note": "Already fixed on upstream main (5ed2ce7) with func-validator==1.6.0 pin and DependsOn(cdtn_args=...). Tracking PyPI release in patrickboateng/geolysis#5."
+    },
+    {
+      "slug": "pygef-cpt-demo",
+      "tool_id": "pygef",
+      "tool_name": "pygef",
+      "package": "pygef==0.14.2",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Offline GEF CPT Parsing & Derived Columns",
+      "summary": "Parses a synthetic geotechnical GEF Cone Penetration Test (CPT) file offline with pygef 0.14.2 and verifies row count, computed friction ratio columns, and peak cone resistance.",
+      "tested_functions": [
+        "pygef.read_cpt",
+        "CPTData.alias",
+        "CPTData.data"
+      ],
+      "output": {
+        "test_id": "DEMO-CPT-01",
+        "rows": 4,
+        "columns": [
+          "penetrationLength",
+          "coneResistance",
+          "localFriction",
+          "frictionRatio",
+          "depthOffset",
+          "frictionRatioComputed"
+        ],
+        "max_qc_mpa": 9.5
+      },
+      "note": "pygef automatically computes depthOffset and frictionRatioComputed on top of the 4 raw GEF columns using Polars DataFrames."
+    },
+    {
+      "slug": "osmnx-stats-demo",
+      "tool_id": "osmnx",
+      "tool_name": "OSMnx",
+      "package": "osmnx==2.2.1",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Offline Street-Network Bearings & Basic Stats",
+      "summary": "Builds a 2x2 synthetic city-block MultiDiGraph offline with OSMnx 2.2.1 and verifies great-circle edge lengths, compass bearing, node/edge counts, and total street length.",
+      "tested_functions": [
+        "osmnx.distance.great_circle",
+        "osmnx.bearing.calculate_bearing",
+        "osmnx.stats.count_streets_per_node",
+        "osmnx.stats.basic_stats"
+      ],
+      "output": {
+        "osmnx_version": "2.2.1",
+        "nodes": 4,
+        "edges": 8,
+        "street_length_total_m": 424.41,
+        "edge_bearing_1_to_2_deg": 90.0
+      },
+      "note": "For hand-built graphs, call ox.stats.count_streets_per_node(g) and attach street_count node attributes before calling ox.stats.basic_stats(g)."
+    },
+    {
+      "slug": "debim-check-demo",
+      "tool_id": "debim",
+      "tool_name": "debim",
+      "package": "debim==2.3.1",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Declarative Building-as-Code Runtime API Check",
+      "summary": "Imports debim 2.3.1 offline and verifies availability of Document, parse_debim, import_ifc, and rust_bridge public entrypoints.",
+      "tested_functions": [
+        "debim.Document",
+        "debim.parse_debim",
+        "debim.import_ifc",
+        "debim.rust_bridge"
+      ],
+      "output": {
+        "version": "2.3.1",
+        "has_document_api": true,
+        "has_parse_debim": true,
+        "has_import_ifc": true,
+        "has_rust_bridge": true
+      },
+      "note": "Clean offline install and import on Python 3.12 with all core Building-as-Code APIs present."
     }
   ]
 }
