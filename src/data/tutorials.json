@@ -254,6 +254,47 @@
           "code": "d, e_kpa, g_kpa, iz_m4, as_y, udl = 0.3, 210e6, 81e6, 8.356e-5, 2.0774e-3, 10.0\nfor ratio in (6, 12, 20):\n    span = d * ratio\n    eb = (5 * udl * span**4) / (384 * e_kpa * iz_m4) * 1000\n    shear = (udl * span**2) / (8 * g_kpa * as_y) * 1000\n    print(f\"L/d={ratio}: EB={eb:.3f} mm, Timo={eb + shear:.3f} mm, shear={shear/(eb+shear)*100:.1f}%\")"
         }
       ]
+    },
+    {
+      "slug": "ifc-ids-to-bcf-pipeline",
+      "title": "Closed-Loop BIM QA: IFC4 -> IDS 1.0 -> BCF 3.0",
+      "tool_id": "ifcopenshell",
+      "tool_name": "IfcOpenShell",
+      "tested_with": "ifcopenshell 0.9.0 + ifctester 0.9.0 + bcf-client 0.9.0 · 2027-01-02",
+      "demo_slug": "integration-ifc-ids-to-bcf",
+      "skill_slug": "bcf-issue-workflows",
+      "summary": "Validate an IFC4 model against a buildingSMART IDS 1.0 XML specification and export failing elements straight into a portable BCF 3.0 issue file.",
+      "install": "uv run --with ifcopenshell --with ifctester --with bcf-client python3 ifc_ids_bcf.py",
+      "steps": [
+        {
+          "heading": "1. Author the IDS 1.0 requirement and validate",
+          "body": "Define an entity applicability (IFCWALL) and required property (Pset_WallCommon.FireRating), then run validate() on the IFC4 model.",
+          "code": "from ifctester import ids, reporter\n\nspec = ids.Specification(name=\"Walls require FireRating\", ifcVersion=[\"IFC4\"])\nspec.applicability.append(ids.Entity(name=\"IFCWALL\"))\nspec.requirements.append(ids.Property(propertySet=\"Pset_WallCommon\", baseName=\"FireRating\", dataType=\"IFCLABEL\", cardinality=\"required\"))\nreqs = ids.Ids(title=\"Fire QA\", author=\"qa@example.com\")\nreqs.specifications.append(spec)\nreqs.validate(model)"
+        },
+        {
+          "heading": "2. Export failures straight to BCF 3.0",
+          "body": "Lab output: 2 passed walls, 1 failed wall, exported to a 1,849-byte BCF 3.0 file containing 1 topic.",
+          "code": "from bcf.v3.bcfxml import BcfXml\n\nrep = reporter.Bcf(reqs)\nrep.report()\nrep.to_file(\"issues.bcf\")\nbcf = BcfXml.load(\"issues.bcf\")\nprint(\"BCF topics:\", len(bcf.topics))"
+        }
+      ]
+    },
+    {
+      "slug": "section-efficiency-comparison",
+      "title": "Equal-Mass Steel Shapes: Solid vs RHS vs IPE 300",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "tested_with": "sectionproperties 3.11.0 · Python 3.12.9 · 2027-01-02",
+      "demo_slug": "comparison-section-shapes",
+      "skill_slug": "load-path-check",
+      "summary": "Compare bending stiffness (Ixx) and section modulus (Zxx) of a solid square bar, hollow box (RHS), and EN 10034 IPE 300 at virtually identical steel mass.",
+      "install": "uv run --with sectionproperties python3 comparison_section_shapes.py",
+      "steps": [
+        {
+          "heading": "1. Analyze three equal-area shapes (~5,387 mm^2)",
+          "body": "Lab output relative to solid bar (1.0x): Hollow Box gives 10.8x Ixx / 4.0x Zxx; IPE 300 gives 34.6x Ixx / 8.5x Zxx.",
+          "code": "from sectionproperties.pre.library import i_section, rectangular_hollow_section, rectangular_section\nfrom sectionproperties.analysis import Section\n\nfor name, g in [\n    (\"Solid\", rectangular_section(d=73.4, b=73.4)),\n    (\"RHS\", rectangular_hollow_section(d=200.0, b=100.0, t=10.0, r_out=15.0, n_r=6)),\n    (\"IPE300\", i_section(d=300.0, b=150.0, t_f=10.7, t_w=7.1, r=15.0, n_r=8)),\n]:\n    g.create_mesh(mesh_sizes=[50.0])\n    s = Section(geometry=g)\n    s.calculate_geometric_properties()\n    print(name, round(float(s.get_area()), 1), round(float(s.get_ic()[0]), 1))"
+        }
+      ]
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "verified_at": "2027-01-02",
   "python_version": "3.12.9",
-  "pytest_summary": "26 verified checks across 19 demos, integrations & comparisons",
+  "pytest_summary": "29 verified checks across 22 demos, integrations & comparisons",
   "demos": [
     {
       "slug": "pynite-beam-demo",
@@ -556,6 +556,83 @@
         ]
       },
       "note": "Pynite matches Euler-Bernoulli exactly across all spans. Shear accounts for 23.6% of total deflection at L/d=6, dropping to 2.71% at L/d=20."
+    },
+    {
+      "slug": "integration-ifc-ids-to-bcf",
+      "tool_id": "ifcopenshell",
+      "tool_name": "IfcOpenShell",
+      "package": "ifcopenshell 0.9.0 + ifctester 0.9.0 + bcf-client 0.9.0",
+      "license": "LGPL-3.0",
+      "status": "passed",
+      "title": "Integration: Closed-Loop IFC4 -> IDS 1.0 -> BCF 3.0",
+      "summary": "Authors an IFC4 model (2 fire-rated walls, 1 unrated), validates against IDS 1.0 XML via ifctester, exports failures straight to BCF 3.0, and reloads with bcf-client.",
+      "tested_functions": [
+        "ifcopenshell.api.run",
+        "ifctester.ids.Specification",
+        "ifctester.reporter.Bcf",
+        "bcf.v3.bcfxml.BcfXml.load"
+      ],
+      "output": {
+        "pipeline": "IfcOpenShell -> IfcTester IDS -> BCF 3.0",
+        "total_walls": 3,
+        "passed_walls": 2,
+        "failed_walls": 1,
+        "missing_guid_prefix": "3BaDmTiN",
+        "bcf_topics": 1,
+        "bcf_bytes": 1849
+      },
+      "note": "Fully automated openBIM QA loop turning missing IFC metadata into a portable BCF 3.0 issue topic."
+    },
+    {
+      "slug": "integration-osmnx-to-ezdxf",
+      "tool_id": "osmnx",
+      "tool_name": "OSMnx",
+      "package": "osmnx==2.2.1 + ezdxf==1.4.5",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Integration: OSMnx Street Network to Layered DXF",
+      "summary": "Projects a synthetic 2x2 urban street grid from EPSG:4326 (lat/lon) to local tangent metres and writes color-coded C-ROAD-CL / C-ROAD-NODE layers into DXF R2010.",
+      "tested_functions": [
+        "osmnx.distance.great_circle",
+        "ezdxf.new",
+        "Modelspace.add_line",
+        "Modelspace.add_circle",
+        "ezdxf.readfile"
+      ],
+      "output": {
+        "pipeline": "OSMnx -> ezdxf",
+        "nodes": 4,
+        "centerlines": 4,
+        "dxf_entities": 8,
+        "dxf_bytes": 16573
+      },
+      "note": "Clean GIS-to-CAD handoff keeping centerlines and intersection nodes on separate DXF layers."
+    },
+    {
+      "slug": "comparison-section-shapes",
+      "tool_id": "sectionproperties",
+      "tool_name": "sectionproperties",
+      "package": "sectionproperties==3.11.0",
+      "license": "MIT",
+      "status": "passed",
+      "title": "Comparison: Solid vs Hollow Box vs IPE 300 Efficiency",
+      "summary": "Compares bending stiffness (Ixx) and elastic strength (Zxx) across three steel shapes at equal mass (~5,387 mm^2) using sectionproperties 3.11.0.",
+      "tested_functions": [
+        "sectionproperties.pre.library.rectangular_section",
+        "sectionproperties.pre.library.rectangular_hollow_section",
+        "sectionproperties.pre.library.i_section",
+        "Section.get_ic",
+        "Section.get_z"
+      ],
+      "output": {
+        "benchmark": "Equal-Mass Cross-Section Efficiency (sectionproperties 3.11.0)",
+        "runs": [
+          { "shape": "Solid Square (73.4x73.4 mm)", "area_mm2": 5387.6, "ixx_mm4": 2418816.9, "zxx_mm3": 65907.8, "ixx_vs_solid": 1.0, "zxx_vs_solid": 1.0 },
+          { "shape": "Hollow Box (200x100x10 mm)", "area_mm2": 5418.0, "ixx_mm4": 26056931.7, "zxx_mm3": 260569.3, "ixx_vs_solid": 10.8, "zxx_vs_solid": 4.0 },
+          { "shape": "IPE 300 (EN 10034)", "area_mm2": 5387.1, "ixx_mm4": 83667205.1, "zxx_mm3": 557781.4, "ixx_vs_solid": 34.6, "zxx_vs_solid": 8.5 }
+        ]
+      },
+      "note": "At equal steel mass, IPE 300 delivers 34.6x the bending stiffness (Ixx) and 8.5x the section modulus (Zxx) of a solid square bar."
     }
   ]
 }
