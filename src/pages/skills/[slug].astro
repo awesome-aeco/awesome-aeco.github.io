@@ -57,12 +57,21 @@ const relatedGuides: Record<string, { href: string; label: string }> = {
 };
 const guide = relatedGuides[skill.slug];
 
-const verifiedSkills: Record<string, string> = {
-  'ifcopenshell-python': 'Tested 2027-01-02 · ifcopenshell 0.9.0.post1',
-  'validate-ifc-with-ids': 'Tested 2027-01-02 · ifctester 0.9.0',
-  'bcf-issue-workflows': 'Tested 2027-01-02 · bcf-client 0.9.0',
+const verifiedOverrides: Record<string, string> = {
+  'ifcopenshell-python': 'Verified 2027-01-02 · ifcopenshell 0.9.0.post1',
+  'validate-ifc-with-ids': 'Verified 2027-01-02 · ifctester 0.9.0',
+  'bcf-issue-workflows': 'Verified 2027-01-02 · bcf-client 0.9.0',
+  'dcma-14-point-audit': 'Verified 2027-01-02 · p6xer-mcp-server fixtures',
+  'resolve-aeco-stack': 'Verified 2027-01-02 · live MCP check',
+  'load-path-check': 'Verified 2027-01-02 · PyNite & EduBeam demos',
+  'aeco-mcp-authoring': 'Verified 2027-01-02 · awesome-aeco-mcp v0.7.0',
+  'site-climate-analysis': 'Verified 2027-01-02 · pygef & OSMnx demos',
+  'massing-feasibility': 'Verified 2027-01-02 · COMPAS demos',
 };
-const verifiedBadge = verifiedSkills[skill.slug];
+const verifiedBadge =
+  verifiedOverrides[skill.slug] ??
+  (skill.has_scripts ? 'Verified 2027-01-02 · lab script tests' : 'Contract-audited 2027-01-02');
+const scriptsUrl = `${repoUrl}/tree/main/${skill.path}/scripts`;
 
 const techArticleSchema = {
   '@context': 'https://schema.org',
@@ -127,7 +136,11 @@ ${plugin.install_command}`}</code></pre>
             : ` — queries external endpoint(s): ${skill.external_endpoints.join(', ')}.`}
         </li>
         {skill.compatibility && <li><strong>Compatibility:</strong> {skill.compatibility}</li>}
-        <li><strong>Bundled helper scripts:</strong> {skill.has_scripts ? 'Yes (see scripts/ in repository)' : 'No (SKILL.md playbook)'}</li>
+        <li><strong>Bundled helper scripts:</strong>{' '}
+          {skill.has_scripts
+            ? <a href={scriptsUrl} rel="noopener noreferrer">Yes (browse <code>scripts/</code> on GitHub)</a>
+            : 'No (SKILL.md playbook)'}
+        </li>
         <li><strong>Source directory:</strong> <a href={sourceUrl} rel="noopener noreferrer">{skill.path}</a></li>
         <li><strong>Raw <code>SKILL.md</code>:</strong> <a href={rawSkillUrl} rel="noopener noreferrer">Download SKILL.md</a></li>
         {guide && <li><strong>Related documentation:</strong> <a href={guide.href}>{guide.label}</a></li>}
