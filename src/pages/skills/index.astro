@@ -151,7 +151,7 @@ claude plugin install aeco-engineering@awesome-aeco-skills`}</code></pre>
             {skills.map((s) => (
               <tr data-plugin={s.plugin} data-privacy={s.privacy_tier}>
                 <th scope="row">
-                  <a href={`${repoUrl}/tree/main/${s.path}`} rel="noopener noreferrer">{s.slug}</a>
+                  <a href={`/skills/${s.slug}/`}>{s.slug}</a>
                   {s.has_scripts && <span class="pill">scripts</span>}
                   <span class="skill-meta">{s.description}</span>
                 </th>
@@ -170,6 +170,13 @@ claude plugin install aeco-engineering@awesome-aeco-skills`}</code></pre>
           </tbody>
         </table>
       </div>
+      <h2 style="margin-block-start: 2.5rem;">Open Source &amp; Enterprise Advisory</h2>
+      <p>
+        Every plugin and skill in <code>awesome-aeco-skills</code> is <strong>100% free and MIT-licensed</strong> (zero pay-to-play).
+        For AEC teams looking to build private internal skill packs (ISO 19650 naming rules, internal IDS templates, Revit standards),
+        run BIM/VDC AI-agent workshops, or sponsor monthly automated compatibility CI, see our
+        <a href="/partners/">Partners &amp; Ecosystem page</a>.
+      </p>
     </div>
   </section>
 </BaseLayout>

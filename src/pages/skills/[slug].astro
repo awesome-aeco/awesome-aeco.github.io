@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL, ORG_ID } from '../../lib/seo';
+import skillsData from '../../synced/skills.json';
+
+interface SkillEntry {
+  slug: string;
+  plugin: string;
+  description: string;
+  license: string;
+  compatibility: string;
+  privacy_tier: string;
+  external_endpoints: string[];
+  diagnostic_dag_stage: string | null;
+  has_scripts: boolean;
+  path: string;
+  install_command: string;
+}
+
+interface PluginEntry {
+  name: string;
+  version: string;
+  description: string;
+  install_command: string;
+}
+
+export function getStaticPaths() {
+  const skills = (skillsData.skills ?? []) as SkillEntry[];
+  const plugins = (skillsData.plugins ?? []) as PluginEntry[];
+  const pluginByName = new Map(plugins.map((p) => [p.name, p]));
+  return skills.map((skill) => ({
+    params: { slug: skill.slug },
+    props: { skill, plugin: pluginByName.get(skill.plugin) ?? null },
+  }));
+}
+
+interface Props {
+  skill: SkillEntry;
+  plugin: PluginEntry | null;
+}
+
+const { skill, plugin } = Astro.props;
+const generatedAt = skillsData.generated_at || '';
+const repoUrl = skillsData.repository || 'https://github.com/awesome-aeco/awesome-aeco-skills';
+const sourceUrl = `${repoUrl}/tree/main/${skill.path}`;
+const rawSkillUrl = `https://raw.githubusercontent.com/awesome-aeco/awesome-aeco-skills/main/${skill.path}/SKILL.md`;
+const path = `/skills/${skill.slug}/`;
+const title = `${skill.slug} — AECO Skill | Awesome AECO`;
+const description = skill.description.slice(0, 158);
+
+const relatedGuides: Record<string, { href: string; label: string }> = {
+  'validate-ifc-with-ids': { href: '/guides/validate-ifc-with-ids/', label: 'Guide: Validate IFC with IDS in Python' },
+  'convert-ifc-to-gltf': { href: '/guides/convert-ifc-to-gltf/', label: 'Guide: Convert IFC to glTF' },
+  'ifcopenshell-python': { href: '/learn/ifc/', label: 'Learn: What is IFC?' },
+  'bcf-issue-workflows': { href: '/learn/bcf/', label: 'Learn: What is BCF?' },
+  'cityjson-gis-pipeline': { href: '/learn/cityjson/', label: 'Learn: CityGML & CityJSON' },
+};
+const guide = relatedGuides[skill.slug];
+
+const techArticleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  '@id': `${SITE_URL}${path}#article`,
+  headline: `${skill.slug} — AECO Agent Skill`,
+  description: skill.description,
+  url: `${SITE_URL}${path}`,
+  dateModified: generatedAt || undefined,
+  inLanguage: 'en',
+  license: 'https://opensource.org/licenses/MIT',
+  isPartOf: { '@type': 'WebSite', url: `${SITE_URL}/`, name: 'Awesome AECO' },
+  publisher: { '@id': ORG_ID },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  jsonLd={[techArticleSchema]}
+  breadcrumbs={[{ name: 'Skills & Plugins', href: '/skills/' }, { name: skill.slug }]}
+>
+  <header class="page-header">
+    <div class="container">
+      <h1><code>{skill.slug}</code></h1>
+      <p>{skill.description}</p>
+      <p style="margin-block-start: 0.75rem; font-size: 0.85rem;">
+        Plugin: <code>{skill.plugin}</code>
+        {plugin && <> (v{plugin.version})</>}
+        · License: <strong>{skill.license}</strong>
+        · Privacy tier:{' '}
+        <span class={skill.privacy_tier === 'external-query' ? 'pill pill-warn' : 'pill'}>
+          {skill.privacy_tier}
+        </span>
+        {skill.diagnostic_dag_stage && <> · DAG stage: <code>{skill.diagnostic_dag_stage}</code></>}
+        {generatedAt && <> · Manifest updated <time datetime={generatedAt}>{generatedAt}</time></>}
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2>Install this skill</h2>
+      <p>Install as a standalone skill via <code>npx skills</code>:</p>
+      <pre><code>{skill.install_command}</code></pre>
+
+      {plugin && (
+        <>
+          <p>Or install the full <code>{plugin.name}</code> plugin in Claude Code / Cowork:</p>
+          <pre><code>{`claude plugin marketplace add awesome-aeco/awesome-aeco-skills
+${plugin.install_command}`}</code></pre>
+        </>
+      )}
+
+      <h2>Metadata &amp; Privacy Posture</h2>
+      <ul>
+        <li><strong>Privacy tier:</strong> <code>{skill.privacy_tier}</code>
+          {skill.privacy_tier === 'local-only'
+            ? ' — runs locally without sending project files or prompts to external APIs.'
+            : ` — queries external endpoint(s): ${skill.external_endpoints.join(', ')}.`}
+        </li>
+        {skill.compatibility && <li><strong>Compatibility:</strong> {skill.compatibility}</li>}
+        <li><strong>Bundled helper scripts:</strong> {skill.has_scripts ? 'Yes (see scripts/ in repository)' : 'No (SKILL.md playbook)'}</li>
+        <li><strong>Source directory:</strong> <a href={sourceUrl} rel="noopener noreferrer">{skill.path}</a></li>
+        <li><strong>Raw <code>SKILL.md</code>:</strong> <a href={rawSkillUrl} rel="noopener noreferrer">Download SKILL.md</a></li>
+        {guide && <li><strong>Related documentation:</strong> <a href={guide.href}>{guide.label}</a></li>}
+      </ul>
+
+      <h2>Dynamic Fetch via MCP</h2>
+      <p>
+        Agents connected to <a href="/ai/">awesome-aeco-mcp</a> (<code>https://mcp.awesome-aeco.org/mcp</code>) can fetch
+        this skill on demand without local installation by calling <code>get_skill</code> with <code>slug: "{skill.slug}"</code>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
