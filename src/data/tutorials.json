@@ -167,6 +167,52 @@
           "code": "from Pynite import FEModel3D\n\nspan, udl, e_kpa = 6.0, 10.0, 210e6\nmodel = FEModel3D()\nmodel.add_node(\"N1\", 0, 0, 0); model.add_node(\"N2\", span, 0, 0)\nmodel.def_support(\"N1\", True, True, True, True, False, False)\nmodel.def_support(\"N2\", False, True, True, False, False, False)\nmodel.add_material(\"Steel\", E=e_kpa, G=81e6, nu=0.3, rho=78.5)\nmodel.add_section(\"IPE300_FE\", A=area_m2, Iy=iy_m4, Iz=iz_m4, J=j_m4)\nmodel.add_member(\"B1\", \"N1\", \"N2\", \"Steel\", \"IPE300_FE\")\nmodel.add_member_dist_load(\"B1\", \"Fy\", -udl, -udl, 0, span)\nmodel.analyze()\nprint(\"Deflection (mm):\", round(abs(float(model.members[\"B1\"].deflection(\"dy\", span / 2, \"Combo 1\"))) * 1000, 3))"
         }
       ]
+    },
+    {
+      "slug": "ifcopenshell-to-pynite",
+      "title": "BIM-to-FEA: IfcOpenShell Beam to Pynite Analysis",
+      "tool_id": "ifcopenshell",
+      "tool_name": "IfcOpenShell",
+      "tested_with": "ifcopenshell 0.9.0.post1 + pynitefea 3.4.0 · 2027-01-02",
+      "demo_slug": "integration-ifcopenshell-to-pynite",
+      "skill_slug": "ifcopenshell-python",
+      "summary": "Extract IfcBeam span, load-bearing flag, and section reference from IFC4 Pset_BeamCommon using IfcOpenShell, then solve it directly in Pynite 3D FEA.",
+      "install": "uv run --with ifcopenshell --with pynitefea python3 bim_to_fea.py",
+      "steps": [
+        {
+          "heading": "1. Query Pset_BeamCommon from IFC4",
+          "body": "Always read explicit span and load-bearing flags from IFC property sets rather than hardcoding geometry assumptions.",
+          "code": "import ifcopenshell.util.element\n\nifc_beam = ifc.by_type(\"IfcBeam\")[0]\ncommon = ifcopenshell.util.element.get_psets(ifc_beam).get(\"Pset_BeamCommon\", {})\nspan_m = float(common[\"Span\"])\nprofile = common[\"Reference\"]"
+        },
+        {
+          "heading": "2. Build and solve the analytical member in Pynite",
+          "body": "Lab output for B1-IPE300 (6.0 m, 10 kN/m UDL): R = 30.0 kN, M_mid = -45.0 kN*m, deflection = -9.617 mm.",
+          "code": "from Pynite import FEModel3D\n\nmodel = FEModel3D()\nmodel.add_node(\"N1\", 0, 0, 0); model.add_node(\"N2\", span_m, 0, 0)\nmodel.def_support(\"N1\", True, True, True, True, False, False)\nmodel.def_support(\"N2\", False, True, True, False, False, False)\nmodel.add_material(\"Steel\", E=210e6, G=81e6, nu=0.3, rho=78.5)\nmodel.add_section(profile, A=5.381e-3, Iy=6.038e-6, Iz=8.356e-5, J=2.012e-7)\nmodel.add_member(ifc_beam.Name, \"N1\", \"N2\", \"Steel\", profile)\nmodel.add_member_dist_load(ifc_beam.Name, \"Fy\", -10.0, -10.0, 0, span_m)\nmodel.analyze()"
+        }
+      ]
+    },
+    {
+      "slug": "ifcopenshell-to-ezdxf",
+      "title": "OpenBIM-to-CAD: IFC4 Fire-Rating Audit to DXF",
+      "tool_id": "ifcopenshell",
+      "tool_name": "IfcOpenShell",
+      "tested_with": "ifcopenshell 0.9.0.post1 + ezdxf 1.4.5 · 2027-01-02",
+      "demo_slug": "integration-ifcopenshell-to-ezdxf",
+      "skill_slug": "validate-ifc-with-ids",
+      "summary": "Audit IfcWall Pset_WallCommon.FireRating in IfcOpenShell and write pass/missing annotations onto color-coded DXF R2010 layers with ezdxf.",
+      "install": "uv run --with ifcopenshell --with ezdxf python3 ifc_to_dxf.py",
+      "steps": [
+        {
+          "heading": "1. Create OK and MISSING DXF audit layers",
+          "body": "Separate verified elements (green, ACI color 3) from missing metadata (red, ACI color 1) so CAD reviewers can isolate defects in one click.",
+          "code": "import ezdxf\n\ndoc = ezdxf.new(\"R2010\")\ndoc.layers.add(\"A-ANNO-FIRE-OK\", color=3)\ndoc.layers.add(\"A-ANNO-FIRE-MISSING\", color=1)\nmsp = doc.modelspace()"
+        },
+        {
+          "heading": "2. Stamp IFC GlobalId prefixes and FireRating status",
+          "body": "Lab output: 2 IFC4 walls exported (1 rated, 1 missing) into a 15,917-byte DXF R2010 drawing.",
+          "code": "import ifcopenshell.util.element\n\nfor idx, wall in enumerate(model.by_type(\"IfcWall\")):\n    rating = ifcopenshell.util.element.get_psets(wall).get(\"Pset_WallCommon\", {}).get(\"FireRating\")\n    layer = \"A-ANNO-FIRE-OK\" if rating else \"A-ANNO-FIRE-MISSING\"\n    label = f\"{wall.Name} [{wall.GlobalId[:8]}]: {rating or 'MISSING'}\"\n    msp.add_text(label, dxfattribs={\"layer\": layer, \"height\": 0.25}).set_placement((0.0, idx * 1.0))\ndoc.saveas(\"fire_audit.dxf\")"
+        }
+      ]
     }
   ]
 }
